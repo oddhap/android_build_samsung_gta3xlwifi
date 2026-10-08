@@ -48,7 +48,9 @@ for incremental in (False, True):
         assert text.index("--preflight") < text.index("INSTALL_PARTITIONS") < text.index("--apply")
         year, month, _ = map(int, patch.split("-"))
         assert hex((14 << 25) | ((year - 2000) << 4) | month) in text
-        assert output.namelist() == ["recovery-header-sync"]
+        assert output.namelist() == ["recovery-header-sync", "vendor-unmounted-check.sh"]
+        assert output.read("vendor-unmounted-check.sh") == module._VENDOR_MOUNT_GUARD
+        assert text.index('--preflight') < text.index('run_program("/sbin/sh", "/tmp/vendor-unmounted-check.sh")') < text.index('INSTALL_PARTITIONS')
         output.close(); archive.close()
 for archive in (target(word=0), target(release="15"), target(helper=False), target(board=b"SRPSA25A005RU")):
     info = types.SimpleNamespace(input_zip=archive)
