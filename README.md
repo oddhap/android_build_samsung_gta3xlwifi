@@ -1,5 +1,7 @@
 > Current development target: [LineageOS 24.0 / Android 17](lineage-24.0/README.md).
 > The LineageOS 21 release below remains the existing supported rollback reference.
+>
+> **Looking for TWRP?** All SM-T510 TWRP images, and which one goes with which ROM, are in [oddhap/twrp_gta3xlwifi](https://github.com/oddhap/twrp_gta3xlwifi).
 
 # LineageOS 21 for SM-T510 — ARM64
 
