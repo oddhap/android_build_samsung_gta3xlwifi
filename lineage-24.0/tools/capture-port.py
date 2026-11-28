@@ -18,6 +18,28 @@ def git(path, *args):
     return subprocess.check_output(['git', '-C', str(path), *args])
 
 
+def file_sections(diff):
+    """Split a full-index git diff into {b/ path: exact section bytes}."""
+    sections, name, current = {}, None, []
+    for line in diff.splitlines(keepends=True):
+        if line.startswith(b'diff --git '):
+            if name is not None:
+                sections[name] = b''.join(current)
+            parts = line.rstrip(b'\n').split(b' b/', 1)
+            if len(parts) != 2 or not parts[1]:
+                raise ValueError('Unparseable diff header')
+            name, current = parts[1].decode(), [line]
+            if name in sections:
+                raise ValueError('Duplicate diff section: ' + name)
+        elif name is None:
+            raise ValueError('Diff data before the first header')
+        else:
+            current.append(line)
+    if name is not None:
+        sections[name] = b''.join(current)
+    return sections
+
+
 def capture(top, out, projects, parent=None):
     top = top.resolve()
     if out.exists():
@@ -57,6 +79,19 @@ def capture(top, out, projects, parent=None):
             # Preserve already-reviewed frozen upstream bytes, including their
             # original whitespace. Any changed byte still takes the normal check.
             reused_style.append({'project': project, 'sha256': approved[0]['sha256']})
+        elif approved and approved[0]['revision'] == revision:
+            # Same revision, changed patch: reuse the frozen-byte approval per file.
+            # Every file whose diff section is not byte-identical to its section in
+            # the parent patch (new or changed) takes the normal whitespace check;
+            # files dropped from the patch need none.
+            old = file_sections(approved[1])
+            changed = [name for name, section in file_sections(diff).items()
+                       if old.get(name) != section]
+            if changed:
+                subprocess.run(['git', '-C', str(path), 'diff', '--check', 'HEAD', '--', *changed],
+                               check=True)
+            reused_style.append({'project': project, 'sha256': approved[0]['sha256'],
+                                 'per_file': True, 'style_checked_files': changed})
         else:
             subprocess.run(['git', '-C', str(path), 'diff', '--check', 'HEAD'], check=True)
         if not diff:

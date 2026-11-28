@@ -2361,6 +2361,49 @@ the build server.
 
 ### End-to-end result (2026-11-22)
 
+- Build 56 (`port-20261128-56-policy` / `port-20261128-56`, parent `port-20261128-55`;
+  `run-runtime56-orchestrator24.sh`):
+  - Developer options > Rooted debugging (`adb root`) did not work on build 55: adbd dropped off USB.
+    The build is userdebug with `ro.debuggable=0` (LineageOS `PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG`),
+    but adbd and `adb_root` are compiled with `ANDROID_DEBUGGABLE=1`, so the root path is taken: adbd
+    restarts as root and enters `u:r:su:s0` (`adbd --root_seclabel=u:r:su:s0`). The port had made su
+    enforcing (`gta3xlwifi_strict_legacy_vendor` in `system/sepolicy/private/su.te`, November 5), and
+    AOSP's su domain is mostly `dontaudit` rules, so root adbd silently lost USB/`adbd_auth` access
+    without an AVC record.
+  - **Explicit platform-policy exception, owner approved 2026-11-28 ("Permissive su (A)").** `su.te`
+    is restored to the exact upstream text (`permissive su;` inside `userdebug_or_eng`). su is the
+    only permissive domain; global enforcement, all other domains and all 5,881 assertion/constraint
+    records are unchanged. No su binary is shipped, so su is reachable only through adbd root, which
+    needs Rooted debugging enabled and an authorized ADB key (`ro.adb.secure=1`).
+  - Strict chain as in build 46: frozen snapshot55 baseline (`freeze-runtime55-policy-baseline24.py`),
+    strict link and `check-runtime56-policy-assertions24.py` (all records retained; the candidate must
+    contain exactly `(typepermissive su)`, the baseline none), `query-runtime56-policy-access24.py`
+    (`sepolicy-analyze permissive` must print exactly `su`; the build-46 query plan plus adbd -> su
+    dyntransition allowed and no shell/app/system_server transition into su), label lookups and the
+    vendor policy-cache recomposition (`su56-vendor-20261128-01`; only `precompiled_sepolicy` and the
+    plat hash change) bound into the releasetools vendor hash. Package checks use `check-runtime56-*`,
+    including `check-runtime56-su-target24.py`.
+  - `capture-port.py` now reuses the frozen-byte whitespace approval per file when a patched
+    project's patch changes at the same revision: every new or changed file section still takes
+    `git diff --check`, dropped sections need none (`test-capture-port.py`, 10 cases). Attempt
+    `runtime56-orchestrator-20261128-01-failed-a` stopped at capture because the whole-project check
+    reached the frozen Android 11 `prebuilts/api/30.0` files; the source was restored and preserved.
+    Attempt `-failed-b` passed the strict link (5,881 records, only su permissive) but stopped at a
+    wrong query expectation: shell -> su `transition` is allowed by the unchanged upstream userdebug
+    rule `domain_auto_trans(shell, su_exec, su)` (identical in build 55); it needs an `su_exec` file
+    and none is shipped. The query now expects allow and the package check requires no su binary;
+    346 queries pass. The orchestrator resumes completed steps.
+  - Full product build, all product checks (including `rooted-debugging-su.json`), VINTF, test OTA
+    `lineage-24.0-20261128-UNOFFICIAL-gta3xlwifi-test.zip` (`1d731b0b…`, 1,049,229,931 bytes,
+    post-timestamp 1795883218, target-files `0646c98c…`, strict policy `5259e77f…`) and OTA checks
+    pass. Release-signed (owner: "Ja, signer") as `release-20261128-02` with `run-release-ota24.sh`
+    (now selects `check-runtime56-updater-target24.py` and the su56 vendor report for builds >= 56):
+    158 APK/APEX re-signed, target/updater/container/block checks pass, OTA
+    `lineage-24.0-20261128-UNOFFICIAL-gta3xlwifi.zip` (`eb928c01…`, 1,054,972,456 bytes), signed
+    target-files `ec424d02…`, certificate `2dee41ea…`. Published (owner: "Publiser som OTA") with
+    release notes as `lineage-24.0-20261128-1795883218` (not a pre-release; asset digest matches;
+    download HTTP 200; OTA index 1795883218/1795873306/1795794422). Log
+    `reports/flash-lineage24-20261116-01/release56-publish.log`. Not yet tested on a device.
 - Build 55 (`port-20261128-55`, parent `port-20261127-54`; `run-runtime55-orchestrator24.sh`):
   - Issue #6 on LineageOS 24.0: the Samsung 4.4 kernel (`CONFIG_EXT4_PRIVATE_ENCRYPTION`, Exynos FMP,
     `fileencryption=ice`) sets `EXT4_POLICY_FLAGS_PRIVATE_ALGO` (0x04) in the v1 context of every
