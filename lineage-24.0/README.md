@@ -2387,7 +2387,12 @@ the build server.
     (1,054,972,547 bytes), signed target-files `e57abe8b…`, certificate `2dee41ea…`. Published
     (owner: "Publiser som OTA") with release notes as `lineage-24.0-20261128-1795890328` (not a
     pre-release; asset digest matches; download HTTP 200; OTA index 1795890328/1795883218/1795873306).
-    Log `reports/flash-lineage24-20261116-01/release57-publish.log`. Not yet tested on a device.
+    Log `reports/flash-lineage24-20261116-01/release57-publish.log`.
+  - Physical test (2026-11-28, owner installed build 57): the ION denial and `Fail to create ion
+    client` are gone. A `MediaDrm` probe run with `app_process` reports Widevine vendor Google,
+    version 16.0.0, `securityLevel` L3, OEMCrypto 16; standard provisioning returns HTTP 200 and a
+    session opens (SW_SECURE_CRYPTO). L1 is refused by Samsung's TA (`Fail to open widevine
+    keybox`; `ro.boot.warranty_bit=1`, verified boot orange), which the ROM cannot change.
 - Build 56 (`port-20261128-56-policy` / `port-20261128-56`, parent `port-20261128-55`;
   `run-runtime56-orchestrator24.sh`):
   - Developer options > Rooted debugging (`adb root`) did not work on build 55: adbd dropped off USB.
