@@ -34,6 +34,9 @@ vendor_report=$A/updion-vendor-20261122-01/report.json
 if (( n >= 56 )); then  # snapshot56: su56 vendor policy cache, releasetools chain 53 -> 56
   upd=check-runtime56-updater-target24.py; vendor_report=$A/su56-vendor-20261128-01/report.json
 fi
+if (( n >= 57 )); then  # snapshot57: drm57 vendor policy cache, releasetools chain -> 57
+  upd=check-runtime57-updater-target24.py; vendor_report=$A/drm57-vendor-20261128-01/report.json
+fi
 python3 "$P/tools/$upd" "$T" "$O/signed-target-files.zip" "$O/checks/target/geometry-policy.json" "$O/checks/updater.json" "$cert"
 python3 "$P/tools/check-runtime45-test-ota-container24.py" --ota "$ota" --target-files "$O/signed-target-files.zip" --geometry "$O/checks/target/geometry-policy.json" --certificate "$cert" --output "$O/checks/container"
 python3 "$P/tools/check-runtime40-ota-block-streams24.py" --top "$T" --ota "$ota" --target-files "$O/signed-target-files.zip" --container "$O/checks/container/report.json" --geometry "$O/checks/target/geometry-policy.json" --vendor-report "$vendor_report" --output "$O/checks/blocks"

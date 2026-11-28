@@ -2361,6 +2361,33 @@ the build server.
 
 ### End-to-end result (2026-11-22)
 
+- Build 57 (`port-20261128-57-policy` / `port-20261128-57`, parent `port-20261128-56`;
+  `run-runtime57-orchestrator24.sh`):
+  - Widevine DRM failed on build 56 (and since at least build 25): the vendor HAL
+    `android.hardware.drm@1.3-service.widevine` (`hal_drm_default`) was denied `{ read write }` on
+    `/dev/ion`, so `wv_drm` logged `Fail to create ion client` and Widevine provisioning failed
+    (`ERROR_DRM_CANNOT_HANDLE`). The Android 11 platform policy this Samsung vendor was built
+    against had `allow hal_drm ion_device:chr_file rw_file_perms;` (`prebuilts/api/30.0/public/
+    hal_drm.te`); Android 17 dropped ION. The compiled build-56 policy already allowed the
+    Trustonic TEE path (`mobicore_user_device`, `tee_device`) and `mediadrm_vendor_data_file`.
+  - Owner approved (2026-11-28) restoring exactly that rule, scoped to `hal_drm_server`, in
+    `gta3xlwifi_ion.te`. Strict chain as in build 56: frozen snapshot56 baseline
+    (`freeze-runtime56-policy-baseline24.py`), `check-runtime57-policy-assertions24.py` (5,881
+    records retained; baseline and candidate both exactly `(typepermissive su)`), 360 compiled-policy
+    queries (hal_drm_default ION open/read/write/ioctl/map allowed; generic `device` and the legacy
+    `/data/mediadrm` still denied; apps still read-only), vendor cache `drm57-vendor-20261128-01`
+    (only `precompiled_sepolicy` and the system_ext hash change). `check-runtime57-drm-target24.py`
+    requires the single packaged `ion_device` write rule to be the hal_drm_server one and the
+    Widevine vendor files unchanged.
+  - Full product build, all product checks, VINTF, test OTA
+    `lineage-24.0-20261128-UNOFFICIAL-gta3xlwifi-test.zip` (`24adfa77…`, post-timestamp 1795890328,
+    target-files `97115877…`) and OTA checks pass. Release-signed (owner: "Ja, signer") as
+    `release-20261128-03` (`run-release-ota24.sh` selects the runtime57 updater check and the drm57
+    vendor report for builds >= 57): 158 APK/APEX re-signed, all checks pass, OTA `26c2e230…`
+    (1,054,972,547 bytes), signed target-files `e57abe8b…`, certificate `2dee41ea…`. Published
+    (owner: "Publiser som OTA") with release notes as `lineage-24.0-20261128-1795890328` (not a
+    pre-release; asset digest matches; download HTTP 200; OTA index 1795890328/1795883218/1795873306).
+    Log `reports/flash-lineage24-20261116-01/release57-publish.log`. Not yet tested on a device.
 - Build 56 (`port-20261128-56-policy` / `port-20261128-56`, parent `port-20261128-55`;
   `run-runtime56-orchestrator24.sh`):
   - Developer options > Rooted debugging (`adb root`) did not work on build 55: adbd dropped off USB.
