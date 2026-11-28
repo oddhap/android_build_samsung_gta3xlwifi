@@ -2403,7 +2403,11 @@ the build server.
     target-files `ec424d02…`, certificate `2dee41ea…`. Published (owner: "Publiser som OTA") with
     release notes as `lineage-24.0-20261128-1795883218` (not a pre-release; asset digest matches;
     download HTTP 200; OTA index 1795883218/1795873306/1795794422). Log
-    `reports/flash-lineage24-20261116-01/release56-publish.log`. Not yet tested on a device.
+    `reports/flash-lineage24-20261116-01/release56-publish.log`.
+  - Physical test (2026-11-28, owner installed build 56 through the Updater): build timestamp
+    1795883218, release-keys, Enforcing. `adb root` -> "restarting adbd as root", adbd stays on USB,
+    `adb shell id` = uid 0 in `u:r:su:s0`; `/sys/fs/selinux/enforce` = 1, no permissive=1 denial
+    from any other domain, no su binary. `adb unroot` returns to uid 2000 `u:r:shell:s0`.
 - Build 55 (`port-20261128-55`, parent `port-20261127-54`; `run-runtime55-orchestrator24.sh`):
   - Issue #6 on LineageOS 24.0: the Samsung 4.4 kernel (`CONFIG_EXT4_PRIVATE_ENCRYPTION`, Exynos FMP,
     `fileencryption=ice`) sets `EXT4_POLICY_FLAGS_PRIVATE_ALGO` (0x04) in the v1 context of every
