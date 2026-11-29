@@ -2392,7 +2392,13 @@ the build server.
     (1,054,973,016 bytes), signed target-files `2836e552…`, certificate `2dee41ea…`. Published
     (owner: "Publiser som OTA") with release notes as `lineage-24.0-20261128-1795896794` (not a
     pre-release; asset digest matches; download HTTP 200; OTA index 1795896794/1795890328/1795883218).
-    Log `reports/flash-lineage24-20261116-01/release58-publish.log`. Not yet tested on a device.
+    Log `reports/flash-lineage24-20261116-01/release58-publish.log`.
+  - Physical test (2026-11-29, owner installed build 58): 8,000,000 bytes over IPv6 TCP to a shell
+    `toybox nc` raise `TrafficStats.getUidRxBytes` by 8,179,404 bytes (payload plus headers once,
+    below the wlan0 delta of 8,403,716); IPv4 control 8,609,100. No `Unknown name for ifindex 0`
+    after `dumpsys netstats --poll`. On build 56 the same transfer produced an extra ifindex 0 row
+    of 8,179,404 bytes. Probe and data in `work/los24-issue5-ifindex0-20261128/`. Issue #5
+    answered and closed as completed.
 - Build 57 (`port-20261128-57-policy` / `port-20261128-57`, parent `port-20261128-56`;
   `run-runtime57-orchestrator24.sh`):
   - Widevine DRM failed on build 56 (and since at least build 25): the vendor HAL
