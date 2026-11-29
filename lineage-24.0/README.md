@@ -2361,6 +2361,38 @@ the build server.
 
 ### End-to-end result (2026-11-22)
 
+- Build 58 (`port-20261128-58`, parent `port-20261128-57`; `run-runtime58-orchestrator24.sh`):
+  - Issue oddhap/android_build_samsung_gta3xlwifi#5 follow-up: the reporter saw `Gta3xlwifiStats:
+    Unknown name for ifindex 0` with 0.3–6 MB per read. Cause: in this 4.4 tree `tcp_v6_rcv()` runs
+    `tcp_filter()` (`sk_filter_trim_cap()` -> `gta3xlwifi_receive_policy()`) while `skb->dev` is the
+    receiving device, then sets `skb->dev = NULL` and `tcp_v6_do_rcv()` runs `tcp_filter()` again.
+    IPv4 and UDP filter once. Each received IPv6 TCP segment was therefore decided and accounted
+    twice, the second time on ifindex 0. Reproduced on build 56 over the owner's ULA network:
+    8,000,000 bytes over IPv6 TCP gave `ifindex 0 with more than 8179404 bytes`, the IPv4 control
+    nothing (`work/los24-issue5-ifindex0-20261128/`). NetworkStats history was already correct
+    (the unnamed duplicate is dropped as in Android 17); the UID-keyed app table behind
+    `TrafficStats` per-UID counters received the duplicate.
+  - Kernel candidate `kernel-ipv6-tcp-once-build-20261128-01` (`stage-kernel-ipv6-tcp-once24.py`,
+    `build-kernel-ipv6-tcp-once24-20261128-01.sh`; baseline the active sdfat-exfat kernel):
+    `net/netfilter/xt_qtaguid.c` only (`3cdb0568…` -> `e74578d3…`): `gta3xlwifi_receive_policy()`
+    ignores the device-less repeat of an IPv6 TCP segment (`!skb->dev`, `IPPROTO_TCP`,
+    `ETH_P_IPV6`), so the first pass alone decides and accounts it, as Android 17's cgroup ingress
+    program does. 18 host cases (`test-kernel-ipv6-tcp-once24.py`: the guard, unchanged egress and
+    the tcp_ipv4/tcp_ipv6/filter.c call-path facts), identical `.config`, Image, all modules and
+    Gator built, full audits; Image `a75ac13e…` -> `fdf4ac9e…`.
+  - Chain as in build 53: `select-runtime58-inputs24.py`, `stage-runtime58-source24.py`
+    (releasetools kernel guard digest), `rebind-runtime58-touch-kernel24.py`, product checks with
+    `check-runtime58-*` and the new `check-runtime58-kernel-target24.py` (boot payload = candidate,
+    rest of boot.img and vendor unchanged). Preserved attempts: `-failed-a` (the storage check still
+    bound the boot kernel and guard to the sdfat Image) and `-failed-b` (the resumed orchestrator
+    audited against snapshot57). Test OTA `f6edc84c…` (post-timestamp 1795896794, target-files
+    `12dec3ee…`) and all OTA checks pass. Release-signed as `release-20261128-04` (owner: signing of
+    checked builds needs no separate go-ahead; `run-release-ota24.sh` selects the runtime58 updater
+    check for builds >= 58): 158 APK/APEX re-signed, all checks pass, OTA `b07f129f…`
+    (1,054,973,016 bytes), signed target-files `2836e552…`, certificate `2dee41ea…`. Published
+    (owner: "Publiser som OTA") with release notes as `lineage-24.0-20261128-1795896794` (not a
+    pre-release; asset digest matches; download HTTP 200; OTA index 1795896794/1795890328/1795883218).
+    Log `reports/flash-lineage24-20261116-01/release58-publish.log`. Not yet tested on a device.
 - Build 57 (`port-20261128-57-policy` / `port-20261128-57`, parent `port-20261128-56`;
   `run-runtime57-orchestrator24.sh`):
   - Widevine DRM failed on build 56 (and since at least build 25): the vendor HAL
