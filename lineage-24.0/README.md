@@ -2361,6 +2361,39 @@ the build server.
 
 ### End-to-end result (2026-11-22)
 
+- Build 60 (`port-20261129-60`, parent `port-20261129-59`; `run-runtime60-orchestrator24.sh`): reverts
+  the build 59 Widevine experiment.
+  - `stage-runtime60-source24.py` restores `BoardConfig.mk` and `init.gta3xlwifi.compat.rc` to the exact
+    snapshot58 files; the tree also passes the snapshot58 audit. Policy, vendor and kernel unchanged.
+    `check-runtime60-revert-target24.py` requires no `/efs` entry and no `sec_efs` mount in the package.
+  - All product, VINTF and OTA checks pass. Test OTA `0e7f22fd…` (post-timestamp 1795946340,
+    target-files `a91f92eb…`). Release-signed as `release-20261129-02`: 158 APK/APEX re-signed, all
+    checks pass, OTA `8697cf05…` (1,054,972,487 bytes), signed target-files `f174acfd…`, certificate
+    `2dee41ea…`. Not published.
+  - Physical test (2026-11-29, owner installed build 60): Widevine L3 (OEMCrypto 16), session opens,
+    `/efs` absent, `sec_efs` not mounted, user 0 unlocked. The Media3 1.8.0 demo plays the software-crypto
+    and HD Widevine streams past 24 s (up to 1920x856) without error. The `HW_SECURE_ALL` policy stream
+    stops with `ERROR_DRM_NO_LICENSE` when it switches to HD, consistent with an L3 device.
+- Build 59 (`port-20261129-59`, parent `port-20261128-58`; `run-runtime59-orchestrator24.sh`): Widevine
+  L1 experiment, reverted by build 60. **Do not use.**
+  - `liboemcrypto` opens `/efs/wv.keys`, but the Android 17 root has no `/efs`, so the vendor rc's mount
+    of the separate `sec_efs` partition on `/efs` fails and the device's own key file is unreachable.
+    Owner approved ("Ja, lag bygg 59") exposing only that file: `/efs` is a root symlink to
+    `/mnt/vendor/gta3xlwifi_efs`, created after `post-fs-data` with one link to `wv.keys`; `sec_efs` is
+    mounted at `/mnt/vendor/sec_efs` read-only (`noload,errors=continue`). The late target keeps the
+    vendor's read-write mount failing and `/efs/TEE` absent; compiled policy already lets the DRM HAL
+    follow the path and denies apps and shell `/mnt/vendor`. No policy, vendor or kernel change.
+  - Preserved attempt `-failed-a`: the file-set check did not list `RECOVERY/RAMDISK/efs` (the same
+    symlink in the generated recovery, which the installer does not write). All checks then pass.
+    Test OTA `0caa7a84…` (post-timestamp 1795939219, target-files `940cfb85…`); release-signed as
+    `release-20261129-01`, OTA `19d8abdc…` (1,054,971,226 bytes). Not published.
+  - Physical test (2026-11-29): `sec_efs` read-only, `/efs/TEE` absent, shell denied, unlock normal.
+    `MediaDrm` reports L1 (OEMCrypto 15), standard provisioning returns HTTP 200 and a hardware-secure
+    session opens. But every Widevine stream tried stops 10.0 s after the secure decoder starts: the
+    TEE logs `tlwvdrm:: Device is unreliable state` and `OEMCrypto_DecryptCENC` fails (status 13);
+    clear H.264 is unaffected. The TEE therefore accepts the keybox but stops decrypting on a device it
+    does not trust (`warranty_bit=1`, verified boot orange; the exact input is not shown). The ROM does
+    not bypass this check, and protected playback is worse than L3, hence build 60.
 - Build 58 (`port-20261128-58`, parent `port-20261128-57`; `run-runtime58-orchestrator24.sh`):
   - Issue oddhap/android_build_samsung_gta3xlwifi#5 follow-up: the reporter saw `Gta3xlwifiStats:
     Unknown name for ifindex 0` with 0.3–6 MB per read. Cause: in this 4.4 tree `tcp_v6_rcv()` runs
@@ -2429,8 +2462,10 @@ the build server.
   - Physical test (2026-11-28, owner installed build 57): the ION denial and `Fail to create ion
     client` are gone. A `MediaDrm` probe run with `app_process` reports Widevine vendor Google,
     version 16.0.0, `securityLevel` L3, OEMCrypto 16; standard provisioning returns HTTP 200 and a
-    session opens (SW_SECURE_CRYPTO). L1 is refused by Samsung's TA (`Fail to open widevine
-    keybox`; `ro.boot.warranty_bit=1`, verified boot orange), which the ROM cannot change.
+    session opens (SW_SECURE_CRYPTO). L1 falls back because `liboemcrypto` cannot open its key file
+    (`Fail to open widevine keybox`). Correction (2026-11-29): this entry first attributed that to the
+    tripped Knox bit (`ro.boot.warranty_bit=1`, verified boot orange). The file was simply not
+    reachable; see builds 59 and 60 for what the TEE does when it is.
 - Build 56 (`port-20261128-56-policy` / `port-20261128-56`, parent `port-20261128-55`;
   `run-runtime56-orchestrator24.sh`):
   - Developer options > Rooted debugging (`adb root`) did not work on build 55: adbd dropped off USB.
