@@ -13,7 +13,11 @@ Everything runs on the build server as user `builder`, started daily by a system
 2. refuses to start while another build runs or with less than 100 GB free;
 3. runs the port pipeline; every step has its own label, log and exit file and stops the chain;
 4. if `publish.enabled` exists in the automation directory, publishes with `spl-publish.sh`;
-5. writes `state/notifications.log` (and calls `notify.sh LEVEL TITLE` with the body on stdin,
+5. before each run, `spl-prune.py` keeps the two newest automatic builds of each port complete and
+   deletes only large regenerable binaries (target-files, OTA zips, images, extracted trees, copies of
+   published assets) from older automatic builds; reports, logs, hashes and patches stay, and nothing
+   from before the automation is touched (log `state/prune.jsonl`);
+6. writes `state/notifications.log` (and calls `notify.sh LEVEL TITLE` with the body on stdin,
    if present).
 
 A level that failed is never retried automatically: the state keeps `attempted_spl`; a person
