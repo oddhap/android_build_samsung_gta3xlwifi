@@ -1,0 +1,15 @@
+[Unit]
+Description=LineageOS SM-T510 security-patch watch (sync, build, sign, publish)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=builder
+Group=builder
+WorkingDirectory=/srv/android/automation/spl
+ExecStart=/bin/bash /srv/android/automation/spl/spl-watch.sh
+TimeoutStartSec=infinity
+Nice=5
+StandardOutput=append:/srv/android/automation/spl/state/watch.log
+StandardError=append:/srv/android/automation/spl/state/watch.log

@@ -1,0 +1,272 @@
+{
+  "passed": true,
+  "patches": [
+    {
+      "project": "frameworks/base",
+      "revision": "d4d76baa424bd1c634ac6f3a537d4b1c0b03ae15",
+      "patch": "frameworks_base.patch",
+      "sha256": "206b3a56bfc18e13599a4529470f62282995b0f96fa140d46261b38675dad185",
+      "old_sha256": "206b3a56bfc18e13599a4529470f62282995b0f96fa140d46261b38675dad185",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "system/netd",
+      "revision": "dbc81b7c46cc59f761c0ac5e390f3fc71dfa7b40",
+      "patch": "system_netd.patch",
+      "sha256": "a53866586df3ed34e0bc51ff719bc844a9b1d75879764bab1b60ca8b97873c7b",
+      "old_sha256": "a53866586df3ed34e0bc51ff719bc844a9b1d75879764bab1b60ca8b97873c7b",
+      "new_files": [
+        "server/Gta3xlwifiLegacyFirewall.cpp",
+        "server/Gta3xlwifiLegacyFirewall.h"
+      ],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "system/bpf",
+      "revision": "d5e515c0085b354fb8f00ef3feb09ec0f0b1f60b",
+      "patch": "system_bpf.patch",
+      "sha256": "cc2e44856fbb3a6736375d20ac2f3d6ea81a3bf3b2c66b30bfbc48a5fc3cc451",
+      "old_sha256": "cc2e44856fbb3a6736375d20ac2f3d6ea81a3bf3b2c66b30bfbc48a5fc3cc451",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/modules/Connectivity",
+      "revision": "965d387f90f22d20c3cba4dc90fd900f2e1b7ed0",
+      "patch": "packages_modules_Connectivity.patch",
+      "sha256": "56cc3b471d025b6a772276624759715a68ffff22bf82b2e4824c895d1feb3d5f",
+      "old_sha256": "56cc3b471d025b6a772276624759715a68ffff22bf82b2e4824c895d1feb3d5f",
+      "new_files": [
+        "service-t/native/libs/libnetworkstats/Gta3xlwifiLegacyStats.cpp",
+        "service-t/native/libs/libnetworkstats/Gta3xlwifiLegacyStats.h",
+        "service/src/com/android/server/Gta3xlwifiLegacyNetworkRules.java"
+      ],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/modules/DnsResolver",
+      "revision": "fe72ac15ad7f0428e662415458cc51e03746e33e",
+      "patch": "packages_modules_DnsResolver.patch",
+      "sha256": "28d4544498cf197efbf229a8a8cc7a8336c137aeae32fe4c13f0d203d029c6e9",
+      "old_sha256": "28d4544498cf197efbf229a8a8cc7a8336c137aeae32fe4c13f0d203d029c6e9",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "device/lineage/sepolicy",
+      "revision": "126b2bdd0f6fdc815999e44b9e134c7ae6c39d8c",
+      "patch": "device_lineage_sepolicy.patch",
+      "sha256": "73da23c07d888a0611f790d35eb898a9a766899a010a9d82673abc4136fcc91b",
+      "old_sha256": "73da23c07d888a0611f790d35eb898a9a766899a010a9d82673abc4136fcc91b",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "system/core",
+      "revision": "ec299bf6da55702b7b9675d60a0faf2815f0dc6d",
+      "patch": "system_core.patch",
+      "sha256": "845e36afe413c48d931817b6448c985e4523e672481003eb92c84502b5ced414",
+      "old_sha256": "845e36afe413c48d931817b6448c985e4523e672481003eb92c84502b5ced414",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "frameworks/av",
+      "revision": "6ac8a1736fad3e66e8ca104fbf86fd630cd1373c",
+      "patch": "frameworks_av.patch",
+      "sha256": "ea8c000e506671d0502e7453f1087b21805efb947fff81362a3a0fa36aa4df1a",
+      "old_sha256": "ea8c000e506671d0502e7453f1087b21805efb947fff81362a3a0fa36aa4df1a",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "frameworks/native",
+      "revision": "868fb385a543215815366e6cc63bb81f7a50ee8d",
+      "patch": "frameworks_native.patch",
+      "sha256": "f2b18ede71bcac7547d2eea0707cf56a5b6361dee1be0742c3396895a099b952",
+      "old_sha256": "f2b18ede71bcac7547d2eea0707cf56a5b6361dee1be0742c3396895a099b952",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "system/memory/libmeminfo",
+      "revision": "aee59e17156fbcddc13051f92180cec8c1b2c278",
+      "patch": "system_memory_libmeminfo.patch",
+      "sha256": "52c394e0560defbae3b6cb7dca02e78b14466e255553a91c03ef427b31e76d00",
+      "old_sha256": "52c394e0560defbae3b6cb7dca02e78b14466e255553a91c03ef427b31e76d00",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Settings",
+      "revision": "7a93aff93ec521f9e30c82232e6245248476124e",
+      "patch": "packages_apps_Settings.patch",
+      "sha256": "1960e70d5ae81ec84f4ad122c17b0dbc10ff1fe9bb5215d72a9f2bfd30a22972",
+      "old_sha256": "1960e70d5ae81ec84f4ad122c17b0dbc10ff1fe9bb5215d72a9f2bfd30a22972",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/services/Telephony",
+      "revision": "b17668b134791341fd8d564f9f2943b6a5c585c7",
+      "patch": "packages_services_Telephony.patch",
+      "sha256": "536085005ec204d7a3ebdb797e10e126f3139b7b74d0e54000d6a04b9d22cddf",
+      "old_sha256": "536085005ec204d7a3ebdb797e10e126f3139b7b74d0e54000d6a04b9d22cddf",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "external/boringssl",
+      "revision": "f21377c0f019f12fcaf024983ca2ad603667282f",
+      "patch": "external_boringssl.patch",
+      "sha256": "4a33ecfd528d651e9c3a1e34a6de4bf853beb90b45fa529a616cc85d32771b44",
+      "old_sha256": "4a33ecfd528d651e9c3a1e34a6de4bf853beb90b45fa529a616cc85d32771b44",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Aperture",
+      "revision": "7a7a1d704906bcabe786bafd2b54f029a47451f8",
+      "patch": "packages_apps_Aperture.patch",
+      "sha256": "0127e9279742041b01ec729232bc11eb1364f77c79b1a3786214fbe682beeead",
+      "old_sha256": "0127e9279742041b01ec729232bc11eb1364f77c79b1a3786214fbe682beeead",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/DeskClock",
+      "revision": "bd9f88ba0a7ade1ae5358a925d2d170ec7ad9a97",
+      "patch": "packages_apps_DeskClock.patch",
+      "sha256": "797fd321703f65b509fe5aeaa0f015ec9a930c4c0af53101833fec1f39b60ffe",
+      "old_sha256": "797fd321703f65b509fe5aeaa0f015ec9a930c4c0af53101833fec1f39b60ffe",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Etar",
+      "revision": "c5371e1b16e0a1f9954a35623952f5703226f1b7",
+      "patch": "packages_apps_Etar.patch",
+      "sha256": "f1fd191236891c1dc7c6111d2b3e35ba5279923610d5c505213ee88b501cbb0e",
+      "old_sha256": "f1fd191236891c1dc7c6111d2b3e35ba5279923610d5c505213ee88b501cbb0e",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/ExactCalculator",
+      "revision": "022c2f22d11268851d0f5001f54c01746dbc103f",
+      "patch": "packages_apps_ExactCalculator.patch",
+      "sha256": "97abe2987deec81ddfddcc22879f110426a408e5cd1e69a7b226ea0d5ed48463",
+      "old_sha256": "97abe2987deec81ddfddcc22879f110426a408e5cd1e69a7b226ea0d5ed48463",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Gallery2",
+      "revision": "9c5801d456a616be0a7091e5b3be0f1ff965aeff",
+      "patch": "packages_apps_Gallery2.patch",
+      "sha256": "320a19cdecb33a6175667e69736da6501341263a2311a29e6637a26f850e45c4",
+      "old_sha256": "320a19cdecb33a6175667e69736da6501341263a2311a29e6637a26f850e45c4",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Glimpse",
+      "revision": "693ffc50c0ac7aec425e24cc5636f727277ac005",
+      "patch": "packages_apps_Glimpse.patch",
+      "sha256": "e024364e1b285d9006c2d83d296d9ee349d8380fce1925f8a078d60411575d8f",
+      "old_sha256": "e024364e1b285d9006c2d83d296d9ee349d8380fce1925f8a078d60411575d8f",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Jelly",
+      "revision": "eba8c0c62f0b4a96d1ab799b82d8325da0a5f0fa",
+      "patch": "packages_apps_Jelly.patch",
+      "sha256": "d304ddbae19f7841fbb04ae764de9f651897783dce3de9e7d5ecbde7a4c6f770",
+      "old_sha256": "d304ddbae19f7841fbb04ae764de9f651897783dce3de9e7d5ecbde7a4c6f770",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/inputmethods/LatinIME",
+      "revision": "fce80f8e383921da8176db654b803d2127eea429",
+      "patch": "packages_inputmethods_LatinIME.patch",
+      "sha256": "1de80cd203e004d266a635b15d49a30d1d59297a2ed5c1c0c795e846d4dda350",
+      "old_sha256": "1de80cd203e004d266a635b15d49a30d1d59297a2ed5c1c0c795e846d4dda350",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Seedvault",
+      "revision": "7da1a5a7d04ff30a348806efca5f0b902fd12cc7",
+      "patch": "packages_apps_Seedvault.patch",
+      "sha256": "4cfe7efe2a2c9be92f7ab0abb4db8655e556cb7a0f1501fd71d440009b1cb83f",
+      "old_sha256": "4cfe7efe2a2c9be92f7ab0abb4db8655e556cb7a0f1501fd71d440009b1cb83f",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Recorder",
+      "revision": "c907824d13cf70a563890fbd0151a7d7b575382d",
+      "patch": "packages_apps_Recorder.patch",
+      "sha256": "054d8cbfc4a8263a30239ab9fc7a7cbf8b5524687752e11ba3b339f487921034",
+      "old_sha256": "054d8cbfc4a8263a30239ab9fc7a7cbf8b5524687752e11ba3b339f487921034",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Contacts",
+      "revision": "18174ceafa22e8c35292b4330681148df0e00d27",
+      "patch": "packages_apps_Contacts.patch",
+      "sha256": "259359fe1ac3f60e3c1762ac129eeba2bda970a64f6d5b9600c2e3e65cde0603",
+      "old_sha256": "259359fe1ac3f60e3c1762ac129eeba2bda970a64f6d5b9600c2e3e65cde0603",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "packages/apps/Eleven",
+      "revision": "d711c8651c4433ec3084a51a4c1bc202e9239d83",
+      "patch": "packages_apps_Eleven.patch",
+      "sha256": "4aefcd555f3e7e8bed24f3e7c4b9c6924b87b4629684734617ab24136bc66a4f",
+      "old_sha256": "4aefcd555f3e7e8bed24f3e7c4b9c6924b87b4629684734617ab24136bc66a4f",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    },
+    {
+      "project": "external/e2fsprogs",
+      "revision": "d37e9f0ddce5c220aed237c0d97d732c773861cc",
+      "patch": "external_e2fsprogs.patch",
+      "sha256": "f6d36fc92402c546ed019d61c3669b5917809059f427f8ac59e427721456720c",
+      "old_sha256": "f6d36fc92402c546ed019d61c3669b5917809059f427f8ac59e427721456720c",
+      "new_files": [],
+      "status": "exact",
+      "clean_index_patch_check_passed": true
+    }
+  ]
+}

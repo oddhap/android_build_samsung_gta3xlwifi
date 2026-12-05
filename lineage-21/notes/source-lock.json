@@ -1,7 +1,7 @@
 [
   {
     "project": "frameworks/base",
-    "revision": "c80ce64e9b895d822645e93997956827f1f871db",
+    "revision": "d4d76baa424bd1c634ac6f3a537d4b1c0b03ae15",
     "patch": "frameworks_base.patch",
     "sha256": "206b3a56bfc18e13599a4529470f62282995b0f96fa140d46261b38675dad185",
     "new_files": [],
@@ -64,7 +64,7 @@
   },
   {
     "project": "frameworks/av",
-    "revision": "43a832b45a7129f3db1357c18157dcfcfa53b82e",
+    "revision": "6ac8a1736fad3e66e8ca104fbf86fd630cd1373c",
     "patch": "frameworks_av.patch",
     "sha256": "ea8c000e506671d0502e7453f1087b21805efb947fff81362a3a0fa36aa4df1a",
     "new_files": [],
@@ -72,7 +72,7 @@
   },
   {
     "project": "frameworks/native",
-    "revision": "bb156c091b21aab6e5752bc7368832065c2fa0c8",
+    "revision": "868fb385a543215815366e6cc63bb81f7a50ee8d",
     "patch": "frameworks_native.patch",
     "sha256": "f2b18ede71bcac7547d2eea0707cf56a5b6361dee1be0742c3396895a099b952",
     "new_files": [],
@@ -88,7 +88,7 @@
   },
   {
     "project": "packages/apps/Settings",
-    "revision": "300ffdbc1c868dc64d60938ecb36e19a0077c8f7",
+    "revision": "7a93aff93ec521f9e30c82232e6245248476124e",
     "patch": "packages_apps_Settings.patch",
     "sha256": "1960e70d5ae81ec84f4ad122c17b0dbc10ff1fe9bb5215d72a9f2bfd30a22972",
     "new_files": [],
@@ -112,7 +112,7 @@
   },
   {
     "project": "packages/apps/Aperture",
-    "revision": "1104fe84351b561405170c3a2590b849621dcb5b",
+    "revision": "7a7a1d704906bcabe786bafd2b54f029a47451f8",
     "patch": "packages_apps_Aperture.patch",
     "sha256": "0127e9279742041b01ec729232bc11eb1364f77c79b1a3786214fbe682beeead",
     "new_files": [],
@@ -120,7 +120,7 @@
   },
   {
     "project": "packages/apps/DeskClock",
-    "revision": "a3036a198607729c61384036ec24ff4f0fd0e9c2",
+    "revision": "bd9f88ba0a7ade1ae5358a925d2d170ec7ad9a97",
     "patch": "packages_apps_DeskClock.patch",
     "sha256": "797fd321703f65b509fe5aeaa0f015ec9a930c4c0af53101833fec1f39b60ffe",
     "new_files": [],
@@ -128,7 +128,7 @@
   },
   {
     "project": "packages/apps/Etar",
-    "revision": "4d2296336b25a8cba2d54b8fda02b21799a0f69a",
+    "revision": "c5371e1b16e0a1f9954a35623952f5703226f1b7",
     "patch": "packages_apps_Etar.patch",
     "sha256": "f1fd191236891c1dc7c6111d2b3e35ba5279923610d5c505213ee88b501cbb0e",
     "new_files": [],
@@ -136,7 +136,7 @@
   },
   {
     "project": "packages/apps/ExactCalculator",
-    "revision": "b48c081ec462c5fdac7f09dfea91dac8f62a2ec3",
+    "revision": "022c2f22d11268851d0f5001f54c01746dbc103f",
     "patch": "packages_apps_ExactCalculator.patch",
     "sha256": "97abe2987deec81ddfddcc22879f110426a408e5cd1e69a7b226ea0d5ed48463",
     "new_files": [],
@@ -152,7 +152,7 @@
   },
   {
     "project": "packages/apps/Glimpse",
-    "revision": "56b043d447f2984eb071457b0ee090dfd46c579c",
+    "revision": "693ffc50c0ac7aec425e24cc5636f727277ac005",
     "patch": "packages_apps_Glimpse.patch",
     "sha256": "e024364e1b285d9006c2d83d296d9ee349d8380fce1925f8a078d60411575d8f",
     "new_files": [],
@@ -160,7 +160,7 @@
   },
   {
     "project": "packages/apps/Jelly",
-    "revision": "bc8989fc12a061d785dda283cb9a156482b25432",
+    "revision": "eba8c0c62f0b4a96d1ab799b82d8325da0a5f0fa",
     "patch": "packages_apps_Jelly.patch",
     "sha256": "d304ddbae19f7841fbb04ae764de9f651897783dce3de9e7d5ecbde7a4c6f770",
     "new_files": [],
@@ -168,7 +168,7 @@
   },
   {
     "project": "packages/inputmethods/LatinIME",
-    "revision": "2709738921980f4e28fd9b46dc62af07ea25cd82",
+    "revision": "fce80f8e383921da8176db654b803d2127eea429",
     "patch": "packages_inputmethods_LatinIME.patch",
     "sha256": "1de80cd203e004d266a635b15d49a30d1d59297a2ed5c1c0c795e846d4dda350",
     "new_files": [],
@@ -184,7 +184,7 @@
   },
   {
     "project": "packages/apps/Recorder",
-    "revision": "b444149585692e5d20053ab2eecaeed1828a4cce",
+    "revision": "c907824d13cf70a563890fbd0151a7d7b575382d",
     "patch": "packages_apps_Recorder.patch",
     "sha256": "054d8cbfc4a8263a30239ab9fc7a7cbf8b5524687752e11ba3b339f487921034",
     "new_files": [],
@@ -192,7 +192,7 @@
   },
   {
     "project": "packages/apps/Contacts",
-    "revision": "68c892780d4b6d4d283be71ebf37574cf60c0d36",
+    "revision": "18174ceafa22e8c35292b4330681148df0e00d27",
     "patch": "packages_apps_Contacts.patch",
     "sha256": "259359fe1ac3f60e3c1762ac129eeba2bda970a64f6d5b9600c2e3e65cde0603",
     "new_files": [],
@@ -200,7 +200,7 @@
   },
   {
     "project": "packages/apps/Eleven",
-    "revision": "fcc250e603ce1e0811de901835caf291344cfef5",
+    "revision": "d711c8651c4433ec3084a51a4c1bc202e9239d83",
     "patch": "packages_apps_Eleven.patch",
     "sha256": "4aefcd555f3e7e8bed24f3e7c4b9c6924b87b4629684734617ab24136bc66a4f",
     "new_files": [],
