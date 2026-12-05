@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily LineageOS SM-T510 security-patch watch
+
+[Timer]
+OnCalendar=*-*-* 05:00
+RandomizedDelaySec=20m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
