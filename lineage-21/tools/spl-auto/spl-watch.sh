@@ -76,5 +76,9 @@ Automatic publishing is off ($AUTO/publish.enabled missing): publish with spl-pu
 }
 
 overall=0
+# Retention first, so a new build starts with the space of older automatic builds freed.
+if (( ! check_only )); then
+  python3 "$here/spl-prune.py" --keep 2 >>"$STATE/prune.log" 2>&1 || { log "spl-prune failed"; notify error "spl-prune failed" "$(tail -n 20 "$STATE/prune.log")"; }
+fi
 for os in "${targets[@]}"; do run_one "$os" || overall=1; done
 exit "$overall"

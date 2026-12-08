@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "build_incremental": "gta3xlwifi.arm64.20261208.081629",
+  "signed_services_jar_sha256": "2be82d295666c951e65c490ce9b4cb478c9f99ce884582ba64abe42625bdf2ba",
+  "signed_dex_contains_minimum_and_maximum_backlight_mapping": true,
+  "both_mapping_directions_present": true,
+  "hardware_tested": false
+}

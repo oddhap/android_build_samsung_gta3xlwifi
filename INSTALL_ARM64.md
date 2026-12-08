@@ -1,7 +1,7 @@
 # LineageOS 21 ARM64 for SM-T510
 
-Android 14, build `gta3xlwifi.arm64.20261205.180337`, framework security patch
-2026-11-01. **SM-T510 / gta3xlwifi only**, not SM-T515. Native ARM64 Android
+Android 14, build `gta3xlwifi.arm64.20261208.081629`, framework security patch
+2026-12-01. **SM-T510 / gta3xlwifi only**, not SM-T515. Native ARM64 Android
 with ARM32 app support, SELinux Enforcing and file-based encryption.
 
 The ROM writes **boot, system, product and vendor**. It retains partition sizes
@@ -10,7 +10,7 @@ separately. Only ARM64 releases will be maintained going forward.
 
 ## Downloads
 
-- `lineage-21.0-20261205-UNOFFICIAL-gta3xlwifi-arm64.zip`: signed ROM.
+- `lineage-21.0-20261208-UNOFFICIAL-gta3xlwifi-arm64.zip`: signed ROM.
 - `twrp-3.7.1_12-gta3xlwifi-arm64-20261128.img`: native ARM64 TWRP 3.7.1_12,
   with working PIN, automatic PIN-free decryption and corrected colours.
 - `twrp-3.7.1_12-gta3xlwifi-arm64-20261128-ap.tar`: Odin AP archive containing
@@ -49,7 +49,7 @@ downgrade and requires the clean-install procedure, including Format Data.
 
    Wait a few seconds, then unmount Vendor. The installer refuses to write
    images while Vendor is mounted; do not bypass that check.
-4. Install the ROM ZIP, or use `adb sideload lineage-21.0-20261205-UNOFFICIAL-gta3xlwifi-arm64.zip`.
+4. Install the ROM ZIP, or use `adb sideload lineage-21.0-20261208-UNOFFICIAL-gta3xlwifi-arm64.zip`.
 5. The ROM retains addon.d support for preserving an existing MindTheGapps
    installation. Preservation was physically verified with earlier LineageOS 21 ARM64 builds;
    this build was only tested with a clean install. Keep the same Android 14 ARM64
