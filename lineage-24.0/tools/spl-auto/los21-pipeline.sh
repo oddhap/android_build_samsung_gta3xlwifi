@@ -195,7 +195,7 @@ sums=(ja/'SIGNED-SHA256SUMS').read_text().split('\n')
 changed=[p['path'] for p in r['projects'] if p['changed']]
 open(out,'w').write(f"LineageOS 21 build {(ja/'build-number.txt').read_text().strip()} (security patch {spl}), release-signed\n"
  + ''.join(f'  {l}\n' for l in sums if l) + f"{len(changed)} Lineage projects updated: {', '.join(changed[:25])}\n"
- f"Artifacts: {ja}; release dir {rel}\nNOT published, committed or installed.\n")
+ f"Artifacts: {ja}; release dir {rel}\nRelease-signed; published only if publish.enabled (see the publish log).\n")
 print(open(out).read())
 PY
 mc=$(json_get "$JA/refresh/upstream-refresh.json" manifest_commit)

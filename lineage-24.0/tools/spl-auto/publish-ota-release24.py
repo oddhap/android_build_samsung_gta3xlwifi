@@ -292,11 +292,18 @@ def main():
         side.write_text('%s  %s\n' % (digest, ota.name))
         cmd = ['gh', 'release', 'create', tag, str(ota), str(side), '-R', REPO, '--target', 'lineage-24.0-arm64',
                '--title', title, '--notes', notes]
+        # Create as a draft, then publish through the API: the server's gh 2.4.0 has no
+        # --latest flag (publish failure 2026-12-09), and make_latest works on every version.
+        cmd.append('--draft')
         if is_test:
             cmd.append('--prerelease')
-        else:
-            cmd.append('--latest=false')
         subprocess.run(cmd, check=True)
+    draft = next((r for r in gh_api('repos/%s/releases?per_page=30' % REPO)
+                  if r['tag_name'] == tag and r['draft']), None)
+    if draft is None:
+        die('draft release %s not found after creation' % tag)
+    gh_api('repos/%s/releases/%d' % (REPO, draft['id']), 'PATCH',
+           {'draft': False, 'make_latest': 'false'})
     rel = gh_api('repos/%s/releases/tags/%s' % (REPO, tag))
     asset = next((x for x in rel['assets'] if x['name'] == ota.name), None)
     if asset is None or asset['size'] != size or (asset.get('digest') and asset['digest'] != 'sha256:' + digest):
