@@ -4,7 +4,8 @@
 # Sourced by spl-watch.sh and the los24-/los21- pipeline scripts. No side effects.
 AUTO=${SPL_AUTO_DIR:-/srv/android/automation/spl}
 STATE=$AUTO/state
-export PATH="$HOME/bin:/usr/local/bin:/usr/bin:/bin" LC_ALL=C.UTF-8 LANG=C.UTF-8
+# systemd gives a minimal PATH; debugfs (release checks) lives in /usr/sbin (failure 2026-12-08).
+export PATH="$HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" LC_ALL=C.UTF-8 LANG=C.UTF-8
 
 # LineageOS 24.0 (Android 17) port
 T24=/srv/android/src/lineage-24.0-arm64

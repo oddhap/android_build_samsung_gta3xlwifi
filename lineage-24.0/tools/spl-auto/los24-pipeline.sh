@@ -341,7 +341,7 @@ open(out,'w').write(f"LineageOS 24.0 build {n} (security patch {spl}), release-s
  f"OTA {r['ota_filename']} sha256 {r['ota_sha256']} ({r['ota_bytes']} bytes, post-timestamp {r['ota_post_timestamp']})\n"
  f"signed target-files {r['target_files_sha256']}, certificate {r['release_certificate_sha256']}\n"
  f"snapshot {r['base_checked_build']}; {c['projects_changed']} upstream projects changed (list: {ch})\n"
- "NOT published, committed or installed.\n")
+ "Release-signed; published only if publish.enabled (see the publish log).\n")
 print(open(out).read())
 PY
 json_set "$base" n="$N" snapshot="$(basename "$NEW_SNAP")" inputs="$INPUTS" ota_build="$OTA" release="$REL" spl="$SPL" pending_n= pending_day= pending_spl= pending_release=
