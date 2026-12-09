@@ -9,6 +9,7 @@ User=builder
 Group=builder
 WorkingDirectory=/srv/android/automation/spl
 ExecStart=/bin/bash /srv/android/automation/spl/spl-watch.sh
+ExecStopPost=/bin/bash /srv/android/automation/spl/spl-watch-failed.sh
 TimeoutStartSec=infinity
 Nice=5
 StandardOutput=append:/srv/android/automation/spl/state/watch.log
