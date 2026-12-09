@@ -17,8 +17,17 @@ Everything runs on the build server as user `builder`, started daily by a system
    deletes only large regenerable binaries (target-files, OTA zips, images, extracted trees, copies of
    published assets) from older automatic builds; reports, logs, hashes and patches stay, and nothing
    from before the automation is touched (log `state/prune.jsonl`);
-6. writes `state/notifications.log` (and calls `notify.sh LEVEL TITLE` with the body on stdin,
-   if present).
+6. writes `state/notifications.log` and calls `notify.sh LEVEL TITLE` with the body on stdin.
+
+## Notifications
+
+`notify.sh` sends a push message through [ntfy](https://ntfy.sh) to the topic in `ntfy.topic`
+(server only, mode 0600, never committed; an optional `ntfy.server` overrides `https://ntfy.sh`).
+Without `ntfy.topic` nothing is sent. Messages: a new security patch found (low priority), a build
+published or release-signed (default), and any stop or failure (high priority). Days with no new
+patch send nothing. `spl-watch-failed.sh` runs as `ExecStopPost` of `spl-watch.service` and reports
+failures of the service itself (crash, kill, timeout) that the scripts could not report. Bodies are
+short status text and log tails; the full logs stay on the server.
 
 A level that failed is never retried automatically: the state keeps `attempted_spl`; a person
 reviews the logs, fixes the cause and re-runs the pipeline (steps that already passed are reused).
