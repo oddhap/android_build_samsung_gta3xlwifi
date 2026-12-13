@@ -39,9 +39,9 @@ KERNEL_GENERATED = {'security/samsung/defex_lsm/defex_packed_rules.bin',
                     'security/samsung/defex_lsm/defex_packed_rules.inc'}
 KERNEL_NOT_PUBLISHED = {'README.md'}  # removed from the public repository by the owner
 MAX_BLOB = 5 << 20
-BAD_NAME = re.compile(r'(?i)(handoff|\.pk8$|\.pem$|\.p12$|\.jks$|\.keystore$|\.env$|id_(rsa|ed25519)|ntfy\.topic|hosts\.yml)')
+BAD_NAME = re.compile(r'(?i)(handoff|\.pk8$|\.pem$|\.p12$|\.jks$|\.keystore$|\.env$|id_(rsa|ed25519)|private-literals|ntfy\.topic|hosts\.yml)')
 BAD_TEXT = re.compile(rb'BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30}|github_pat_[A-Za-z0-9_]{20}'
-                      rb'|/Users/[A-Za-z]+/|192\.168\.0\.\d|[A-Za-z0-9._%+-]+@gmail\.com')
+                      rb'|/Users/[A-Za-z]+/|192\.168\.0\.\d|[A-Za-z0-9._%+-]+@(?:gmail|hotmail|outlook|live|icloud)\.com|[A-Za-z0-9-]+-MacBook-[A-Za-z0-9-]+')
 ENV = dict(os.environ, GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0', LC_ALL='C.UTF-8',
            HOME=os.environ.get('HOME', '/home/builder'), PATH='/usr/local/bin:/usr/bin:/bin')
 ENV.update({'GIT_%s_%s' % (r, k): v for r in ('AUTHOR', 'COMMITTER') for k, v in
@@ -126,11 +126,16 @@ class Repo:
                 size = int(self.git('cat-file', '-s', after[p][1]))
                 need(size <= MAX_BLOB, '%s: %s is too large (%d)' % (self.name, p, size))
         added = [x for x in self.git('diff-tree', '-r', '-p', '-a', '--no-renames', self.head, self.new).split(b'\n') if x[:1] == b'+']
-        private = [BAD_TEXT]
-        topic = HERE/'ntfy.topic'
-        if topic.exists() and topic.read_bytes().strip():
-            private.append(re.compile(re.escape(topic.read_bytes().strip())))
-        for x in added:  # never print the matching text
+        # Server-only list (0600, never committed) of the owner's own values: e-mail addresses,
+        # name, device serial. Required, so a missing list stops the upload.
+        words = (HERE/'private-literals.txt').read_bytes().split(b'\n')
+        if (HERE/'ntfy.topic').exists():
+            words += (HERE/'ntfy.topic').read_bytes().split(b'\n')
+        words = [w.strip() for w in words if w.strip()]
+        need(len(words) >= 4, 'private-literals.txt is incomplete')
+        private = [BAD_TEXT, re.compile(b'|'.join(map(re.escape, words)), re.I)]
+        meta = self.git('show', '-s', '--format=%an %ae %cn %ce %B', self.new).split(b'\n')
+        for x in added + meta:  # never print the matching text
             need(not any(r.search(x) for r in private), '%s: possible private data in the staged change' % self.name)
 
     def guard(self, allowed):

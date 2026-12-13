@@ -73,7 +73,9 @@ automatic and manual publications alike:
 
 Everything is checked against the build's recorded hashes before the first push. Pushes are
 fast-forward only. It stops, and notifies once per problem, on a hash mismatch, a branch head it
-does not know, large files, key-like file names or text that looks private. Unpublished and
+does not know, large files, key-like file names or text that looks private. The
+owner's own private values are listed in `private-literals.txt` (server only, mode 0600, never
+committed); without that list nothing is uploaded. Unpublished and
 withdrawn builds, vendor blobs, build tools, logs and keys are never uploaded. Without `--push` it
 is a dry run. LineageOS 21.0 sources are already committed by `los21-publish.py`.
 
