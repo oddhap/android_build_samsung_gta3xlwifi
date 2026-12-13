@@ -59,12 +59,32 @@ reports and these tools to the integration repository, updates the download repo
 both, creates the release in `oddhap/lineageos21_gta3xlwifi` with every asset verified and adds
 it to the Updater index.
 
+## Source upload for LineageOS 24.0 (`source-sync24.py`)
+
+Owner decision 2026-12-13: source changes are uploaded automatically. The `builder` crontab runs
+`source-sync24.py --push` every 15 minutes. When `los24-base.json` names a published release whose
+package hash is in the public Updater index, it uploads the sources of exactly that release, for
+automatic and manual publications alike:
+
+- the kernel source of the shipped Image to `android_kernel_samsung_gta3xlwifi` (`lineage-24.0`);
+- the locked device tree plus its patch to `android_device_samsung_gta3xlwifi` (`lineage-24.0-arm64`);
+- the pinned manifest, all project patches, `kernel.config` and `RELEASE.json` to
+  `lineage-24.0/source/` on this branch.
+
+Everything is checked against the build's recorded hashes before the first push. Pushes are
+fast-forward only. It stops, and notifies once per problem, on a hash mismatch, a branch head it
+does not know, large files, key-like file names or text that looks private. Unpublished and
+withdrawn builds, vendor blobs, build tools, logs and keys are never uploaded. Without `--push` it
+is a dry run. LineageOS 21.0 sources are already committed by `los21-publish.py`.
+
 ## Files on the server
 
     /srv/android/automation/spl/            these scripts
     /srv/android/automation/spl/state/      los24-base.json, los21-base.json, los24.json, los21.json,
                                             *-pipeline.log, *-publish.log, notifications.log
     /srv/android/automation/spl/publish.enabled   present = publish automatically
+    /srv/android/automation/spl/state/source-sync24.{json,log}   last synced release and branch heads
+    /srv/android/automation/source-sync/    bare clones used by source-sync24.py
     /etc/systemd/system/spl-watch.{service,timer}
 
 Manual use: `spl-watch.sh --check-only`, `spl-publish.sh los24|los21 --dry-run`.
