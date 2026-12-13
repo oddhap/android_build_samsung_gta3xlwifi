@@ -154,5 +154,11 @@
     "revision": "166764c54adc90f0f375da0e8a692042b28604b6",
     "patch": "system_zygote.patch",
     "sha256": "6fd56febbc38d5965a8a7c38dbec75f8a553ecdb35ed7ff15056bc993d79addf"
+  },
+  {
+    "project": "packages/apps/AudioFX",
+    "revision": "45ee08da9b2b486b711223c465ff291b9e8537fc",
+    "patch": "packages_apps_AudioFX.patch",
+    "sha256": "94bb0230800f6a55df32578a7888bef56ddcda1fca25fd236ab65cf9032e21d7"
   }
 ]

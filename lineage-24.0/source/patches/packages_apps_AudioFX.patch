@@ -1,0 +1,305 @@
+diff --git a/src/org/lineageos/audiofx/backends/AndroidEffects.java b/src/org/lineageos/audiofx/backends/AndroidEffects.java
+index 9d686302289826aabede9dbf7d340c26c42895a6..d46a2f82647e23fcc35d38bab57ec70ce1f43c63 100644
+--- a/src/org/lineageos/audiofx/backends/AndroidEffects.java
++++ b/src/org/lineageos/audiofx/backends/AndroidEffects.java
+@@ -33,7 +33,7 @@ class AndroidEffects extends EffectSetWithAndroidEq {
+     /**
+      * Session-specific reverb
+      */
+-    private PresetReverb mPresetReverb;
++    private AudioEffect mPresetReverb;
+ 
+     public AndroidEffects(int sessionId, AudioDeviceInfo deviceInfo) {
+         super(sessionId, deviceInfo);
+@@ -45,7 +45,21 @@ class AndroidEffects extends EffectSetWithAndroidEq {
+ 
+         mBassBoost = new BassBoost(100, mSessionId);
+         mVirtualizer = new Virtualizer(100, mSessionId);
+-        mPresetReverb = new PresetReverb(100, mSessionId);
++        mPresetReverb = createInsertReverb();
++    }
++
++    /**
++     * On the output mix AudioFlinger prefers the auxiliary preset reverb, which only processes
++     * tracks sending to it. Pick the insert implementation, which processes the mix itself.
++     */
++    private AudioEffect createInsertReverb() {
++        for (AudioEffect.Descriptor d : AudioEffect.queryEffects()) {
++            if (AudioEffect.EFFECT_TYPE_PRESET_REVERB.equals(d.type)
++                    && AudioEffect.EFFECT_INSERT.equals(d.connectMode)) {
++                return new AudioEffect(AudioEffect.EFFECT_TYPE_NULL, d.uuid, 100, mSessionId);
++            }
++        }
++        return new PresetReverb(100, mSessionId);
+     }
+ 
+     @Override
+diff --git a/src/org/lineageos/audiofx/service/AudioFxService.java b/src/org/lineageos/audiofx/service/AudioFxService.java
+index 77083e421523f16e19a483cb47340c36dbd1d01c..a69a9c9f8c945209cb6b697dc3860c8db01f288b 100644
+--- a/src/org/lineageos/audiofx/service/AudioFxService.java
++++ b/src/org/lineageos/audiofx/service/AudioFxService.java
+@@ -9,7 +9,7 @@ package org.lineageos.audiofx.service;
+ import android.app.Service;
+ import android.content.Intent;
+ import android.media.AudioDeviceInfo;
+-import android.media.audiofx.AudioEffect;
++import android.media.AudioManager;
+ import android.os.Binder;
+ import android.os.Handler;
+ import android.os.HandlerThread;
+@@ -114,6 +114,16 @@ public class AudioFxService extends Service
+         mSessionManager = new SessionManager(getApplicationContext(), mHandler, mDevicePrefs,
+                 mCurrentDevice);
+         mOutputListener.addCallback(mDevicePrefs, mSessionManager);
++        mSessionManager.attachOutputMix();
++
++        // Effects do not survive a restart of audioserver.
++        getSystemService(AudioManager.class).setAudioServerStateCallback(mHandler::post,
++                new AudioManager.AudioServerStateCallback() {
++                    @Override
++                    public void onAudioServerUp() {
++                        mSessionManager.attachOutputMix();
++                    }
++                });
+     }
+ 
+     @Override
+@@ -122,18 +132,7 @@ public class AudioFxService extends Service
+             Log.i(TAG, "onStartCommand() called with " + "intent = [" + intent + "], flags = ["
+                     + flags + "], startId = [" + startId + "]");
+         }
+-        if (intent != null && intent.getAction() != null) {
+-            String action = intent.getAction();
+-            int sessionId = intent.getIntExtra(AudioEffect.EXTRA_AUDIO_SESSION,
+-                    AudioEffect.ERROR_BAD_VALUE);
+-            String pkg = intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME);
+-
+-            if (action.equals(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)) {
+-                mSessionManager.addSession(sessionId);
+-            } else if (action.equals(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION)) {
+-                mSessionManager.removeSession(sessionId);
+-            }
+-        }
++        // Sessions announced by apps need no effects of their own, see SessionManager.
+         return START_STICKY;
+     }
+ 
+@@ -162,6 +161,7 @@ public class AudioFxService extends Service
+ 
+         mOutputListener.removeCallback(this, mSessionManager, mDevicePrefs);
+         if (mSessionManager != null) {
++            getSystemService(AudioManager.class).clearAudioServerStateCallback();
+             mSessionManager.onDestroy();
+         }
+ 
+diff --git a/src/org/lineageos/audiofx/service/DevicePreferenceManager.java b/src/org/lineageos/audiofx/service/DevicePreferenceManager.java
+index 3af8a69bc15acec5c95a60fcc4c0fa12c1482fea..bc030809155a6387e3c55c4bd7fb6fea93c8a718 100644
+--- a/src/org/lineageos/audiofx/service/DevicePreferenceManager.java
++++ b/src/org/lineageos/audiofx/service/DevicePreferenceManager.java
+@@ -53,6 +53,9 @@ public class DevicePreferenceManager
+     private static final String TAG = AudioFxService.TAG;
+     private static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
+ 
++    private static final String AUDIOFX_GLOBAL_OUTPUT_MIX_MIGRATED =
++            "audiofx.global.output_mix_migrated";
++
+     private final Context mContext;
+ 
+     private AudioDeviceInfo mCurrentDevice;
+@@ -65,6 +68,7 @@ public class DevicePreferenceManager
+     public boolean initDefaults() {
+         try {
+             saveAndApplyDefaults(false);
++            disableOnceForOutputMix();
+         } catch (Exception e) {
+             SharedPreferences prefs = Constants.getGlobalPrefs(mContext);
+             prefs.edit().clear().apply();
+@@ -188,6 +192,22 @@ public class DevicePreferenceManager
+                 .apply();
+     }
+ 
++    /**
++     * The effects used to reach only apps announcing their session and were enabled by default.
++     * Now that they apply to all playback, leave them off until the user turns them on. Presets
++     * and effect strengths are kept.
++     */
++    private void disableOnceForOutputMix() {
++        final SharedPreferences prefs = Constants.getGlobalPrefs(mContext);
++        if (prefs.getBoolean(AUDIOFX_GLOBAL_OUTPUT_MIX_MIGRATED, false)) {
++            return;
++        }
++        for (String device : new String[]{DEVICE_SPEAKER, DEVICE_HEADSET}) {
++            prefsFor(device).edit().putBoolean(DEVICE_AUDIOFX_GLOBAL_ENABLE, false).apply();
++        }
++        prefs.edit().putBoolean(AUDIOFX_GLOBAL_OUTPUT_MIX_MIGRATED, true).apply();
++    }
++
+     private static int findInList(String needle, List<String> haystack) {
+         for (int i = 0; i < haystack.size(); i++) {
+             if (haystack.get(i).equalsIgnoreCase(needle)) {
+diff --git a/src/org/lineageos/audiofx/service/SessionManager.java b/src/org/lineageos/audiofx/service/SessionManager.java
+index b9df98791d378395de74d9729d2905763955548f..b3f5a1041ebd0699dc18f375e3ec0d75bdcac3a5 100644
+--- a/src/org/lineageos/audiofx/service/SessionManager.java
++++ b/src/org/lineageos/audiofx/service/SessionManager.java
+@@ -24,7 +24,6 @@ import static org.lineageos.audiofx.service.AudioFxService.VIRTUALIZER_CHANGED;
+ import android.content.Context;
+ import android.content.SharedPreferences;
+ import android.media.AudioDeviceInfo;
+-import android.media.AudioSystem;
+ import android.media.audiofx.PresetReverb;
+ import android.os.Handler;
+ import android.os.Looper;
+@@ -53,10 +52,18 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
+ 
+     private AudioDeviceInfo mCurrentDevice = null;
+ 
++    /**
++     * The effects are attached once to the output mix instead of to each session announced by
++     * an app, so they apply to every app playing on the music output. These must not be mixed:
++     * AudioFlinger suspends all output mix effects while an effect of any other session is enabled.
++     */
++    private static final int SESSION_OUTPUT_MIX = 0;
++    private static final int ATTACH_MAX_ATTEMPTS = 5;
++    private static final long ATTACH_RETRY_DELAY_MS = 2000;
++
+     // audio priority handler messages
+     private static final int MSG_UPDATE_DSP = 100;
+-    private static final int MSG_ADD_SESSION = 101;
+-    private static final int MSG_REMOVE_SESSION = 102;
++    private static final int MSG_ATTACH_OUTPUT_MIX = 101;
+     private static final int MSG_UPDATE_FOR_SESSION = 103;
+     private static final int MSG_UPDATE_EQ_OVERRIDE = 104;
+ 
+@@ -71,6 +78,10 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
+     public void onDestroy() {
+         synchronized (mAudioSessionsL) {
+             mHandler.removeCallbacksAndMessages(null);
++            for (int i = 0; i < mAudioSessionsL.size(); i++) {
++                mAudioSessionsL.valueAt(i).release();
++            }
++            mAudioSessionsL.clear();
+             mHandler.getLooper().quit();
+         }
+     }
+@@ -90,36 +101,13 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
+         }
+     }
+ 
+-    public void addSession(int stream) {
+-        synchronized (mAudioSessionsL) {
+-            // Never auto-attach is someone is recording! We don't want to interfere
+-            // with any sort of loopback mechanisms.
+-            final boolean recording = AudioSystem.isSourceActive(0) || AudioSystem.isSourceActive(
+-                    6);
+-            if (recording) {
+-                Log.w(TAG, "Recording in progress, not performing auto-attach!");
+-                return;
+-            }
+-            if (!mHandler.hasMessages(MSG_ADD_SESSION, stream)) {
+-                mHandler.removeMessages(MSG_REMOVE_SESSION, stream);
+-                mHandler.obtainMessage(MSG_ADD_SESSION, stream).sendToTarget();
+-                if (DEBUG) Log.i(TAG, "New audio session: " + stream);
+-            }
+-        }
+-    }
+-
+-    public void removeSession(int stream) {
++    /**
++     * Attach the effects to the output mix, replacing the ones lost if audioserver died.
++     */
++    public void attachOutputMix() {
+         synchronized (mAudioSessionsL) {
+-            if (!mHandler.hasMessages(MSG_REMOVE_SESSION, stream)) {
+-                final EffectSet effects = mAudioSessionsL.get(stream);
+-                if (effects != null) {
+-                    effects.setMarkedForDeath(true);
+-                    mHandler.sendMessageDelayed(
+-                            mHandler.obtainMessage(MSG_REMOVE_SESSION, stream),
+-                            effects.getReleaseDelay());
+-                    if (DEBUG) Log.i(TAG, "Audio session queued for removal: " + stream);
+-                }
+-            }
++            mHandler.removeMessages(MSG_ATTACH_OUTPUT_MIX);
++            mHandler.obtainMessage(MSG_ATTACH_OUTPUT_MIX, 1, 0).sendToTarget();
+         }
+     }
+ 
+@@ -247,50 +235,31 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
+                 int flags = 0;
+ 
+                 switch (msg.what) {
+-                    case MSG_ADD_SESSION:
++                    case MSG_ATTACH_OUTPUT_MIX:
+                         /**
+-                         * msg.obj = sessionId
++                         * msg.arg1 = attempt
+                          */
+-                        sessionId = (Integer) msg.obj;
+-                        if (sessionId == null || sessionId <= 0) {
+-                            break;
++                        session = mAudioSessionsL.get(SESSION_OUTPUT_MIX);
++                        if (session != null) {
++                            mAudioSessionsL.remove(SESSION_OUTPUT_MIX);
++                            session.release();
+                         }
+-
+-                        session = mAudioSessionsL.get(sessionId);
+-                        if (session == null) {
+-                            try {
+-                                session = new EffectsFactory()
+-                                        .createEffectSet(mContext, sessionId, mCurrentDevice);
+-                            } catch (Exception e) {
+-                                Log.e(TAG, "couldn't create effects for session id: " + sessionId,
+-                                        e);
+-                                break;
++                        try {
++                            session = new EffectsFactory()
++                                    .createEffectSet(mContext, SESSION_OUTPUT_MIX, mCurrentDevice);
++                        } catch (Exception e) {
++                            Log.e(TAG, "couldn't create output mix effects, attempt " + msg.arg1,
++                                    e);
++                            if (msg.arg1 < ATTACH_MAX_ATTEMPTS) {
++                                mHandler.sendMessageDelayed(mHandler.obtainMessage(
++                                        MSG_ATTACH_OUTPUT_MIX, msg.arg1 + 1, 0),
++                                        ATTACH_RETRY_DELAY_MS);
+                             }
+-                            mAudioSessionsL.put(sessionId, session);
+-                            if (DEBUG) Log.w(TAG, "added new EffectSet for sessionId=" + sessionId);
+-                            updateBackendLocked(ALL_CHANGED, session);
+-                        } else {
+-                            session.setMarkedForDeath(false);
+-                        }
+-                        break;
+-
+-                    case MSG_REMOVE_SESSION:
+-                        /**
+-                         * msg.obj = sessionId
+-                         */
+-                        sessionId = (Integer) msg.obj;
+-                        if (sessionId == null || sessionId <= 0) {
+                             break;
+                         }
+-
+-                        session = mAudioSessionsL.get(sessionId);
+-                        if (session != null && session.isMarkedForDeath()) {
+-                            mHandler.removeMessages(MSG_UPDATE_FOR_SESSION, sessionId);
+-                            session.release();
+-                            mAudioSessionsL.remove(sessionId);
+-                            if (DEBUG) Log.w(TAG, "removed and released sessionId=" + sessionId);
+-                        }
+-
++                        mAudioSessionsL.put(SESSION_OUTPUT_MIX, session);
++                        Log.i(TAG, "attached effects to the output mix");
++                        updateBackendLocked(ALL_CHANGED, session);
+                         break;
+ 
+                     case MSG_UPDATE_DSP:
+@@ -319,7 +288,7 @@ class SessionManager implements AudioOutputChangeListener.AudioOutputChangedCall
+                         sessionId = (Integer) msg.obj;
+                         flags = msg.arg1;
+ 
+-                        if (sessionId == null || sessionId <= 0) {
++                        if (sessionId == null || sessionId < 0) {
+                             break;
+                         }
+ 
