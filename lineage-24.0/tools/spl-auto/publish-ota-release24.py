@@ -139,8 +139,13 @@ def create_branch(index_bytes, message):
         b = gh_api('repos/%s/git/blobs' % REPO, 'POST', {'content': base64.b64encode(content).decode(), 'encoding': 'base64'})
         blobs.append({'path': path, 'mode': '100644', 'type': 'blob', 'sha': b['sha']})
     tree = gh_api('repos/%s/git/trees' % REPO, 'POST', {'tree': blobs})
-    commit = gh_api('repos/%s/git/commits' % REPO, 'POST', {'message': message, 'tree': tree['sha'], 'parents': []})
+    commit = gh_api('repos/%s/git/commits' % REPO, 'POST', {'message': message, 'tree': tree['sha'], 'parents': [],
+                    'author': IDENTITY, 'committer': IDENTITY})
     gh_api('repos/%s/git/refs' % REPO, 'POST', {'ref': 'refs/heads/' + BRANCH, 'sha': commit['sha']})
+
+
+# Without these GitHub records the account's own name and e-mail address in the public commit.
+IDENTITY = {'name': 'oddhap', 'email': '1021373+oddhap@users.noreply.github.com'}
 
 
 def write_index(old_sha, entries, message):
@@ -149,7 +154,8 @@ def write_index(old_sha, entries, message):
         create_branch(content, message)
     else:
         gh_api('repos/%s/contents/%s' % (REPO, INDEX), 'PUT', {'message': message, 'branch': BRANCH,
-               'content': base64.b64encode(content).decode(), 'sha': old_sha})
+               'content': base64.b64encode(content).decode(), 'sha': old_sha,
+               'author': IDENTITY, 'committer': IDENTITY})
     return content
 
 
