@@ -1,0 +1,25 @@
+diff --git a/src/com/android/networkstack/netlink/TcpSocketTracker.java b/src/com/android/networkstack/netlink/TcpSocketTracker.java
+index 5fc1ab4954129d532ca7a93ac807364d8dc0e32a..94b41e89bb8b613814470e330f0b385a56eb8afc 100644
+--- a/src/com/android/networkstack/netlink/TcpSocketTracker.java
++++ b/src/com/android/networkstack/netlink/TcpSocketTracker.java
+@@ -55,6 +55,7 @@ import android.os.IBinder;
+ import android.os.PowerManager;
+ import android.os.RemoteException;
+ import android.os.SystemClock;
++import android.os.SystemProperties;
+ import android.provider.DeviceConfig;
+ import android.system.ErrnoException;
+ import android.system.Os;
+@@ -817,6 +818,12 @@ public class TcpSocketTracker {
+          * to deal with flag values changing at runtime.
+          */
+         public boolean shouldIgnoreTcpInfoForBlockedUids() {
++            // The gta3xlwifi legacy kernel 4.4 networking backend has no BPF
++            // configuration map, so isUidNetworkingBlocked cannot be served.
++            // Use the existing pre-U data-stall path instead of crashing.
++            if (SystemProperties.getBoolean("ro.gta3xlwifi.legacy_networking", false)) {
++                return false;
++            }
+             // Note b/326143935 - can trigger crash due to kernel bug / missing
+             // feature on some T devices.
+             return SdkLevel.isAtLeastU() && DeviceConfigUtils.isFeatureSupported(
