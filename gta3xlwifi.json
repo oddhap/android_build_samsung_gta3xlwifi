@@ -1,5 +1,20 @@
 [
   {
+    "datetime": 1797156345,
+    "type": "unofficial",
+    "version": "24.0",
+    "files": [
+      {
+        "filename": "lineage-24.0-20261213-UNOFFICIAL-gta3xlwifi.zip",
+        "os_patch_level": "2026-12-01",
+        "os_sdk_level": 37,
+        "sha256": "4bd1b53d4f7c04407052ee07cc0abae58be1059e431c9865fffe4fdaf133129d",
+        "size": 1055499770,
+        "url": "https://github.com/oddhap/android_build_samsung_gta3xlwifi/releases/download/lineage-24.0-20261213-1797156345/lineage-24.0-20261213-UNOFFICIAL-gta3xlwifi.zip"
+      }
+    ]
+  },
+  {
     "datetime": 1797064923,
     "type": "unofficial",
     "version": "24.0",
@@ -26,21 +41,6 @@
         "sha256": "dba19ebe176c11124ba8b37706dedcbe029d1019d3c11f8943c3a3df50c03a7a",
         "size": 1055074343,
         "url": "https://github.com/oddhap/android_build_samsung_gta3xlwifi/releases/download/lineage-24.0-20261210-1796918726/lineage-24.0-20261210-UNOFFICIAL-gta3xlwifi.zip"
-      }
-    ]
-  },
-  {
-    "datetime": 1796842948,
-    "type": "unofficial",
-    "version": "24.0",
-    "files": [
-      {
-        "filename": "lineage-24.0-20261209-UNOFFICIAL-gta3xlwifi.zip",
-        "os_patch_level": "2026-12-01",
-        "os_sdk_level": 37,
-        "sha256": "ada21b60b2adaa7861df886d3ecd9d406e147fb2ab357bd19b8e2a3cf6469254",
-        "size": 1055049676,
-        "url": "https://github.com/oddhap/android_build_samsung_gta3xlwifi/releases/download/lineage-24.0-20261209-1796842948/lineage-24.0-20261209-UNOFFICIAL-gta3xlwifi.zip"
       }
     ]
   }
