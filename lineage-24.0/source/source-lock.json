@@ -13,7 +13,7 @@
   },
   {
     "project": "device/lineage/sepolicy",
-    "revision": "b99c7d1910f55e7a83336b6da80eb159dcec89a2",
+    "revision": "d6071a6cf321eb14fbab96b9c2910ea5eccb5baa",
     "patch": "device_lineage_sepolicy.patch",
     "sha256": "eb327ec19fe1ab8bc9c0a98c860cff4a56e638d26e2148b5ae1092678ac04585"
   },
@@ -21,7 +21,7 @@
     "project": "device/samsung/gta3xlwifi",
     "revision": "87313db641d21e298faf99425dca9c8fd95d83df",
     "patch": "device_samsung_gta3xlwifi.patch",
-    "sha256": "7da87b6b62d15fa3991341a07cd0565009b878969b6e71f1ab61e445dbfb3fb3"
+    "sha256": "4690ba5c2eb8d4e894756c711d805774ebcee172700edb18e4721883e6377830"
   },
   {
     "project": "external/boringssl",
@@ -31,7 +31,7 @@
   },
   {
     "project": "external/chromium-webview/patches",
-    "revision": "15818b5da0a9914a33dbe6e24a8a5ebb3c11686c",
+    "revision": "cdfc8e729874376d938f31d264ac8df0578f258b",
     "patch": "external_chromium-webview_patches.patch",
     "sha256": "dc954cadd9fe02a55c84ece2de1a2db57dcd07bc268f0c75722d214618d47cf8"
   },
@@ -43,13 +43,13 @@
   },
   {
     "project": "frameworks/av",
-    "revision": "ae8bda2e78587e102674a90c4f473c5653c863dd",
+    "revision": "a4cbc7eac824fcf845a8115d23b76807e94fa8d3",
     "patch": "frameworks_av.patch",
     "sha256": "473a6d88eab497214c6e2851690712c9569dc7bd366f06bcae1700786f95db96"
   },
   {
     "project": "frameworks/base",
-    "revision": "2944bd692daa13ad76fdf9a1914f15d62b2f846f",
+    "revision": "a13cf5bff16adc794aabde96c1855f2851fcbd4f",
     "patch": "frameworks_base.patch",
     "sha256": "c8ceaf7bf6d4ae02b61cddebad528a8861780ef6ec8f8fac9a187a18e25c2566"
   },
@@ -127,7 +127,7 @@
   },
   {
     "project": "system/sepolicy",
-    "revision": "d61fd80832f558d52de026097d30d695634e8b0f",
+    "revision": "50f04a0f2c10954c74fb4df1947db338332430d8",
     "patch": "system_sepolicy.patch",
     "sha256": "4f31660b6282108959e4074f47a1feb9eebb04e5a86dae683e926bd0dc8906c3"
   },
@@ -151,9 +151,9 @@
   },
   {
     "project": "system/zygote",
-    "revision": "166764c54adc90f0f375da0e8a692042b28604b6",
+    "revision": "592d0d0fc66bf90d18dbb9dbcaedfc49c358b932",
     "patch": "system_zygote.patch",
-    "sha256": "6fd56febbc38d5965a8a7c38dbec75f8a553ecdb35ed7ff15056bc993d79addf"
+    "sha256": "610db290489f1483266cf484d8a3e81546f52e0b59af3ad342744e4eb37b2394"
   },
   {
     "project": "packages/apps/AudioFX",

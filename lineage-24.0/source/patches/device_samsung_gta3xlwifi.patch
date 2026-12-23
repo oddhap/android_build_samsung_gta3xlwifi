@@ -6260,7 +6260,7 @@ index 16fdcdee90a9134a4fbd7a0a1349b812c9342a42..72578111dcb13208f039f706f080eeb3
      }
  }
 diff --git a/releasetools.py b/releasetools.py
-index 77987aa194f408ec21355be80709203aa0b61ee1..ce71845cdcae9219700df868d18707b49f731fbc 100644
+index 77987aa194f408ec21355be80709203aa0b61ee1..2549e9b15e283d86d8812e989306b4f82ccb6ebf 100644
 --- a/releasetools.py
 +++ b/releasetools.py
 @@ -1,5 +1,5 @@
@@ -6275,7 +6275,7 @@ index 77987aa194f408ec21355be80709203aa0b61ee1..ce71845cdcae9219700df868d18707b4
  import common
  
 -_VENDOR_SHA256 = "a847a527931d61e5702b8a025210c84eb88a37ef1e60df93b6393a16dae9183a"
-+_VENDOR_SHA256 = "4357b91fb62970b00f54033ef4b4d6b05d42c227af18d7d9ad1005ec34a66fbc"
++_VENDOR_SHA256 = "4091b26f25034310fd76111c38751fab07f660289e7c5fe59bbd3eb6eb274aff"
  _VENDOR_BYTES = 343932928
  _VENDOR_MOUNT_GUARD = b'#!/sbin/sh\n[ -r /proc/mounts ] || exit 2\nseen=0\nwhile read source mountpoint rest; do\n    seen=1\n    case "$mountpoint" in /vendor|/vendor/*) exit 1 ;; esac\ndone < /proc/mounts\n[ "$seen" = 1 ] || exit 2\nexit 0\n'
  
