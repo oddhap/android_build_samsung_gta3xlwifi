@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "checked_at_utc": "2026-12-22T22:18:20.608594+00:00",
+  "rom_zip_sha256": "7ce8c4ac92abba2608eda477f8403eb291bcd398d6dd7536a7048e3479e74780",
+  "build_incremental": "gta3xlwifi.arm64.20261222.212107",
+  "signed_filesystems_checked": true,
+  "hardware_tested": false,
+  "checks": [
+    "signatures",
+    "physical_image_bounds",
+    "signed_system_layout",
+    "packaged_platform_fixes",
+    "usage_compatibility",
+    "signed_multilib",
+    "signed_donor_dependencies",
+    "signed_double_tap_wake_controls",
+    "signed_charger_ui_startup",
+    "signed_mtp_usb_configuration",
+    "signed_minimum_backlight_mapping",
+    "signed_bluetooth_headphone_audio_path",
+    "unchanged_keys"
+  ]
+}

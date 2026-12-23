@@ -82,10 +82,10 @@
     "candidate_pending_runtime": true,
     "full_hardware_validation_complete": false,
     "physically_tested_on_lineage21": false,
-    "report": "../../reports/release-20261208/validation-summary.json",
+    "report": "../../reports/release-20261222/validation-summary.json",
     "offline_checks_passed": true,
-    "build_incremental": "gta3xlwifi.arm64.20261208.081629",
-    "rom_zip_sha256": "6495dd44715c98f03af3c158a0797045c095bbe5880ed5d1dc9e7024b058343b"
+    "build_incremental": "gta3xlwifi.arm64.20261222.212107",
+    "rom_zip_sha256": "7ce8c4ac92abba2608eda477f8403eb291bcd398d6dd7536a7048e3479e74780"
   },
   "android_device_samsung_gta3xlwifi_twrp": {
     "url": "https://github.com/oddhap/android_device_samsung_gta3xlwifi_twrp",

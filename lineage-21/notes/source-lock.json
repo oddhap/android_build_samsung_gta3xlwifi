@@ -112,7 +112,7 @@
   },
   {
     "project": "packages/apps/Aperture",
-    "revision": "7a7a1d704906bcabe786bafd2b54f029a47451f8",
+    "revision": "23d22885117d7802e4f71159673943402ceffa1e",
     "patch": "packages_apps_Aperture.patch",
     "sha256": "0127e9279742041b01ec729232bc11eb1364f77c79b1a3786214fbe682beeead",
     "new_files": [],
@@ -211,6 +211,14 @@
     "revision": "d37e9f0ddce5c220aed237c0d97d732c773861cc",
     "patch": "external_e2fsprogs.patch",
     "sha256": "f6d36fc92402c546ed019d61c3669b5917809059f427f8ac59e427721456720c",
+    "new_files": [],
+    "clean_index_patch_check_passed": true
+  },
+  {
+    "project": "packages/modules/Wifi",
+    "patch": "packages_modules_Wifi.patch",
+    "revision": "698a29217b50b8a2188330243d77c2fdaa4b3588",
+    "sha256": "0676e350cc23141634ee71d46566185ff558eb616f6557447b36761f036387f0",
     "new_files": [],
     "clean_index_patch_check_passed": true
   }

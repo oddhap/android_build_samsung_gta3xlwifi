@@ -1,0 +1,37 @@
+{
+  "images": {
+    "system.img": {
+      "path": "/srv/android/artifacts/lineage-21-arm64/release/verified-target-files/IMAGES/system.img",
+      "sha256": "2a7c46ef8fa72b72873580c6231147f3a5c9779f3a6fb976834fb05a356cabd4",
+      "expanded_bytes": 3196059648,
+      "partition_bytes": 3196059648
+    },
+    "product.img": {
+      "path": "/srv/android/artifacts/lineage-21-arm64/release/verified-target-files/IMAGES/product.img",
+      "sha256": "19d5f00df189a887179bcc25f8112a2e90650ccb5bd41e3efbead1f3ff3b1301",
+      "expanded_bytes": 327155712,
+      "partition_bytes": 327155712
+    },
+    "boot.img": {
+      "path": "/srv/android/artifacts/lineage-21-arm64/release/verified-target-files/IMAGES/boot.img",
+      "sha256": "6d56c1faf8a4862d23ade6327dc76ca6a392ed1d9a00e5a8c099a0caec5d5251",
+      "expanded_bytes": 25380880,
+      "partition_bytes": 33554432
+    },
+    "vendor.img": {
+      "path": "/srv/android/artifacts/lineage-21-arm64/release/verified-target-files/IMAGES/vendor.img",
+      "sha256": "80aaf6c792e6ab97132f05301db3882316325f54a7776fff4d7178c647f63282",
+      "expanded_bytes": 343932928,
+      "partition_bytes": 343932928
+    },
+    "dtbo.img": {
+      "path": "/srv/android/artifacts/lineage-21-arm64/release/verified-target-files/IMAGES/dtbo.img",
+      "sha256": "b9041c37713a745290d9a0203423436b6caa7a1307ced79b6963b4f1f0271c4b",
+      "expanded_bytes": 163252,
+      "partition_bytes": 8388608
+    }
+  },
+  "rom_zip": "/srv/android/artifacts/lineage-21-arm64/release/lineage-21.0-20261222-UNOFFICIAL-gta3xlwifi-arm64-privatekeys.zip",
+  "rom_zip_sha256": "7ce8c4ac92abba2608eda477f8403eb291bcd398d6dd7536a7048e3479e74780",
+  "ota_metadata": "ota-property-files=metadata:69:391,metadata.pb:528:277                 \nota-required-cache=0\nota-type=BLOCK\npost-build=samsung/lineage_gta3xlwifi/gta3xlwifi:14/AP2A.240905.003/gta3xlwifi.arm64.20261222.212107:userdebug/release-keys\npost-build-incremental=gta3xlwifi.arm64.20261222.212107\npost-sdk-level=34\npost-security-patch-level=2026-12-01\npost-timestamp=1797974467\npre-device=gta3xlwifi\n"
+}

@@ -5,7 +5,10 @@ automatic publishing after the unattended build). Generalises
 los21-issue6-20261128/prepare-publication-e2fsck21.py + publish-release-e2fsck21.py and runs
 publish-ota-index21.py.
 
-  los21-publish.py JOB_ARTIFACTS SPL STATE_JSON [--publish]
+  los21-publish.py JOB_ARTIFACTS SPL STATE_JSON [--fix FIX_JSON] [--publish]
+
+--fix publishes an owner-approved source fix instead of a plain security sync. FIX_JSON gives patches_dir,
+approved_patches (projects that get a new source-lock row), title_suffix, notes, readme, scope and commit.
 
 1. stage fresh clones of the integration (lineage-21.0-arm64) and download (main) repositories:
    new pinned manifest, re-exported patches/source-lock, release reports, the spl-auto tools,
@@ -24,6 +27,8 @@ from urllib.parse import quote
 
 JA, SPL, STATE = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
 PUBLISH = '--publish' in sys.argv[4:]
+FIXINFO = json.loads(Path(sys.argv[sys.argv.index('--fix') + 1]).read_text()) if '--fix' in sys.argv[4:] else {}
+PDIR = FIXINFO.get('patches_dir', 'patches')
 HERE = Path(__file__).resolve().parent
 R = Path('/srv/android/artifacts/lineage-21-arm64/release')
 FIX = Path('/srv/android/ports/lineage21-fixes-20261127')
@@ -77,7 +82,7 @@ assert ROM_SHA + '  ' + OTA.name in (JA/'SIGNED-SHA256SUMS').read_text()
 BUILD = (JA/'build-number.txt').read_text().strip()
 refresh = json.loads((JA/'refresh/upstream-refresh.json').read_text())
 changed = [p['path'] for p in refresh['projects'] if p['changed']]
-patches = json.loads((JA/'patches/patches-export.json').read_text())
+patches = json.loads((JA/PDIR/'patches-export.json').read_text())
 assert patches['passed']
 prev_assets = json.loads((PREV_ASSETS/'asset-manifest.json').read_text())
 tags = {t['ref'].rsplit('/', 1)[-1] for t in api('repos/%s/git/matching-refs/tags/lineage-21.0-arm64-%s' % (REPO, DAY))}
@@ -109,16 +114,25 @@ shutil.copy2(JA/'refresh/pinned-build-manifest.xml', I/'lineage-21/notes/pinned-
 lockp = I/'lineage-21/notes/source-lock.json'
 lock = json.loads(lockp.read_text())
 new = {r['project']: r for r in patches['patches']}
+# A patch without a public source-lock row is not approved for the Updater yet. --fix lists the patches the
+# owner approved; anything else stops here instead of being published without its source.
+for name in FIXINFO.get('approved_patches', []):
+    assert name in new and name not in {r['project'] for r in lock}, name
+    lock.append({'project': name, 'patch': new[name]['patch']})
+unlisted = sorted(set(new) - {r['project'] for r in lock})
+if unlisted:
+    sys.exit('not published: patches without a source-lock row need the owner: %s' % ', '.join(unlisted))
 for r in lock:
     n = new[r['project']]
-    if (I/'lineage-21/patches'/r['patch']).read_bytes() != (JA/'patches/platform-patches'/n['patch']).read_bytes():
-        shutil.copy2(JA/'patches/platform-patches'/n['patch'], I/'lineage-21/patches'/r['patch'])
+    old = I/'lineage-21/patches'/r['patch']
+    if not old.exists() or old.read_bytes() != (JA/PDIR/'platform-patches'/n['patch']).read_bytes():
+        shutil.copy2(JA/PDIR/'platform-patches'/n['patch'], I/'lineage-21/patches'/r['patch'])
     r.update(revision=n['revision'], sha256=n['sha256'], new_files=n['new_files'], clean_index_patch_check_passed=True)
 lockp.write_text(json.dumps(lock, indent=2) + '\n')
 t = I/'lineage-21/tools/spl-auto'
 t.mkdir(exist_ok=True)
 for f in sorted(HERE.iterdir()):
-    if f.is_file() and (f.name.startswith(('los21-', 'spl-')) or f.name == 'README.md'):
+    if f.is_file() and f.suffix in ('.py', '.sh', '.md', '.service', '.timer') and (f.name.startswith(('los21-', 'spl-')) or f.name == 'README.md'):
         shutil.copy2(f, t/f.name)
 rep = I/REP
 rep.mkdir(parents=True)
@@ -127,7 +141,7 @@ for f in sorted(R.glob('*.json')):
 for f in ('signed-fixes-check.json',):
     shutil.copy2(JA/f, rep/f)
 shutil.copy2(JA/'refresh/upstream-refresh.json', rep/'upstream-refresh.json')
-shutil.copy2(JA/'patches/patches-export.json', rep/'patches-export.json')
+shutil.copy2(JA/PDIR/'patches-export.json', rep/'patches-export.json')
 notes = ('LineageOS 21 / Android 14, **ARM64**, for **SM-T510 / gta3xlwifi**.\n\n'
          '- **Android security patch %s** (was %s): sources synced with the official LineageOS 21 branches '
          '(%d projects updated). No device, kernel, vendor or TWRP changes; every port patch re-applies with '
@@ -138,6 +152,7 @@ notes = ('LineageOS 21 / Android 14, **ARM64**, for **SM-T510 / gta3xlwifi**.\n\
          'On a 27 November 2026 or newer build, this update is offered in the Updater. Older builds: install it once '
          'manually (see **INSTALL.md**). Verify **SHA256SUMS**. TWRP and rollback files are unchanged from the '
          'previous release.\n' % (SPL, PREV_SPL, len(changed)))
+notes = FIXINFO.get('notes', notes)
 (rep/'release-notes.md').write_text(notes)
 summary = dict(prev_summary)
 summary.pop('physically_tested_on_lineage21', None)
@@ -147,6 +162,8 @@ summary.update({'checked_at_utc': datetime.now(timezone.utc).isoformat(), 'file'
                 'offline_checks': json.loads((R/'offline-validation.json').read_text())['checks'],
                 'upstream_manifest_commit': refresh['manifest_commit'], 'upstream_projects_updated': changed,
                 'physically_tested_on_lineage21': False})
+if FIXINFO:
+    summary['scope'] = FIXINFO['scope']
 (rep/'validation-summary.json').write_text(json.dumps(summary, indent=2) + '\n')
 lockpath = I/'lineage-21/notes/source-inputs.lock.json'
 sil = json.loads(lockpath.read_text())
@@ -184,6 +201,8 @@ lines = readme.split('\n')
 at = next(i for i, l in enumerate(lines) if '/releases/tag/' + TAG in l) + 1
 lines[at:at] = ['', 'The %s release updates the Android security patch to %s (official LineageOS 21 sync, '
                 'unattended build); nothing else changes.' % (datetime.strptime(DAY, '%Y%m%d').strftime('%-d %B %Y'), SPL)]
+if FIXINFO:
+    lines[at + 1] = FIXINFO['readme']
 (N/'README.md').write_text('\n'.join(lines))
 shutil.copy2(P/'INSTALL.md', N/'INSTALL.md')
 shutil.copy2(rep/'validation-summary.json', N/'validation-summary.json')
@@ -201,11 +220,11 @@ for p in (I, N):
                          'lineage-21/notes/source-inputs.lock.json')
                    or s.startswith(('lineage-21/patches/', 'lineage-21/tools/spl-auto/', REP + '/')) for s in staged), staged
     print(p.name, len(staged), 'files staged', flush=True)
-git(I, *ME, 'commit', '-q', '-m', 'LineageOS 21: Android security patch %s (unattended sync)\n\n'
+git(I, *ME, 'commit', '-q', '-m', FIXINFO['commit'] if FIXINFO else 'LineageOS 21: Android security patch %s (unattended sync)\n\n'
     'Official LineageOS 21 sync (%d projects, manifest %s); every port patch re-applies with\n'
     'identical changes. Pinned manifest, patches, release reports and the spl-auto tools of\n'
     'release %s.' % (SPL, len(changed), refresh['manifest_commit'][:12], TAG))
-git(N, *ME, 'commit', '-q', '-m', 'LineageOS 21 ARM64 %s: Android security patch %s' % (TAG.replace('lineage-21.0-arm64-', ''), SPL))
+git(N, *ME, 'commit', '-q', '-m', 'LineageOS 21 ARM64 %s: %s' % (TAG.replace('lineage-21.0-arm64-', ''), FIXINFO.get('title_suffix', 'Android security patch ' + SPL)))
 stage = {'tag': TAG, 'device_commit': api('repos/%s/branches/lineage-21.0-arm64' % DEVICE_REPO)['commit']['sha'],
          'integration_commit': git(I, 'rev-parse', 'HEAD'), 'downloads_commit': git(N, 'rev-parse', 'HEAD'),
          'heads_before': heads, 'public_rom': PUBLIC_ROM, 'rom_sha256': ROM_SHA, 'assets': manifest, 'spl': SPL}
@@ -221,7 +240,8 @@ before = {}
 for p, repo, branch in ((I, 'android_build_samsung_gta3xlwifi', 'lineage-21.0-arm64'), (N, 'lineageos21_gta3xlwifi', 'main')):
     remote = api('repos/oddhap/%s/branches/%s' % (repo, branch))['commit']['sha']
     assert remote == heads[repo] == git(p, 'rev-parse', 'HEAD~1'), repo
-    assert api('repos/oddhap/%s/git/matching-refs/tags/%s' % (repo, TAG)) == [], repo
+    refs = api('repos/oddhap/%s/git/matching-refs/tags/%s' % (repo, TAG))      # prefix match: -test1 is another tag
+    assert 'refs/tags/' + TAG not in [x['ref'] for x in refs], repo
     before[repo] = remote
 releases_before = api('repos/%s/releases' % REPO)
 for p, branch in ((I, 'lineage-21.0-arm64'), (N, 'main')):
@@ -232,7 +252,7 @@ body = notes + ('\n[Build sources](https://github.com/oddhap/android_build_samsu
                 '[Device sources](https://github.com/oddhap/android_device_samsung_gta3xlwifi/tree/%s)\n'
                 % (stage['integration_commit'], stage['device_commit']))
 r = api('repos/%s/releases' % REPO, 'POST', {'tag_name': TAG, 'target_commitish': stage['downloads_commit'],
-        'name': 'LineageOS 21 — SM-T510 ARM64 — %s (security patch %s)' % (datetime.strptime(DAY, '%Y%m%d').strftime('%Y-%m-%d'), SPL),
+        'name': 'LineageOS 21 — SM-T510 ARM64 — %s (%s)' % (datetime.strptime(DAY, '%Y%m%d').strftime('%Y-%m-%d'), FIXINFO.get('title_suffix', 'security patch ' + SPL)),
         'body': body, 'draft': True, 'prerelease': False})
 rid = r['id']
 for item in manifest:

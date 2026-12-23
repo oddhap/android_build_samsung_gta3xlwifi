@@ -20,6 +20,9 @@ def projects():
     rows = [(r['project'], r['patch']) for r in lock]
     if not any(p == 'external/e2fsprogs' for p, _ in rows):
         rows.append(('external/e2fsprogs', 'external_e2fsprogs.patch'))
+    # Issue 7 (Wi-Fi Direct client MAC address), added 2026-12-22; counted once its patch is pinned.
+    if (PORT/'patches/packages_modules_Wifi.patch').is_file() and not any(p == 'packages/modules/Wifi' for p, _ in rows):
+        rows.append(('packages/modules/Wifi', 'packages_modules_Wifi.patch'))
     return rows
 
 
