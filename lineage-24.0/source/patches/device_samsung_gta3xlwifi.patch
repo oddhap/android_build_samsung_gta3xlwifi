@@ -52,6 +52,63 @@ index b3cefd6889139cf931712f105c0e56d40007398e..92457a09ceff2d8484b0008bc893bcd2
 +
 +# Immutable SAR root needs the real metadata bind-mount point.
 +BOARD_ROOT_EXTRA_FOLDERS += metadata
+diff --git a/WifiOverlay/Android.bp b/WifiOverlay/Android.bp
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa368877f52e7f9145855355959c74f344f25c24
+--- /dev/null
++++ b/WifiOverlay/Android.bp
+@@ -0,0 +1,13 @@
++// SPDX-License-Identifier: Apache-2.0
++package {
++    default_applicable_licenses: ["device_samsung_gta3xlwifi_license"],
++}
++
++// The Wi-Fi resources live in the Wi-Fi APEX, so they need a runtime overlay.
++runtime_resource_overlay {
++    name: "Gta3xlwifiWifiOverlay",
++    certificate: "platform",
++    resource_dirs: ["res"],
++    product_specific: true,
++    sdk_version: "current",
++}
+diff --git a/WifiOverlay/AndroidManifest.xml b/WifiOverlay/AndroidManifest.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..15fe278e43d0b1066618f69315c2785a53e555b7
+--- /dev/null
++++ b/WifiOverlay/AndroidManifest.xml
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: Apache-2.0 -->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="org.lineageos.gta3xlwifi.wifi.overlay"
++    android:versionCode="1"
++    android:versionName="1.0">
++
++    <application android:hasCode="false" />
++
++    <overlay
++        android:targetPackage="com.android.wifi.resources"
++        android:targetName="WifiCustomization"
++        android:priority="10"
++        android:isStatic="true" />
++
++</manifest>
+diff --git a/WifiOverlay/res/values/config.xml b/WifiOverlay/res/values/config.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a869bb6d17277683451b89efaa5c8bc8eb67ede
+--- /dev/null
++++ b/WifiOverlay/res/values/config.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: Apache-2.0 -->
++<resources>
++    <!-- Offloaded (PNO) scans, so that Wi-Fi reconnects while the screen is off. The SCSC
++         driver and firmware support them; without this the framework never starts one. -->
++    <bool name="config_wifi_background_scan_support">true</bool>
++    <!-- Keep saved WPA2 networks on WPA2 on mixed WPA2/WPA3 routers; SAE is used for networks
++         that are saved as WPA3. -->
++    <bool name="config_wifiSaeUpgradeEnabled">false</bool>
++</resources>
 diff --git a/btaudio/A2dpOffloadAudioProvider.cpp b/btaudio/A2dpOffloadAudioProvider.cpp
 new file mode 100644
 index 0000000000000000000000000000000000000000..c595ea42f8383b7f5ef37648f866d2b8f4ee0163
@@ -5650,10 +5707,20 @@ index 0000000000000000000000000000000000000000..f57598dc7bae1b37504dede5311bb101
 +# 2026 2 37 0 0 # 26q2 sdk/api level 37.0 - Android 17 Cinnamon Bun QPR0
 +# Platform version metadata only; no loader service or actions on this legacy kernel.
 diff --git a/device.mk b/device.mk
-index 83de429dd56fa4a753be9f03d8e0c3e8767c5021..a1fc16ca1dbf1364bd1d9c420b84b3b024d85da9 100644
+index 83de429dd56fa4a753be9f03d8e0c3e8767c5021..65067ffbc1a286ef44888e46e1439e2b36a264cf 100644
 --- a/device.mk
 +++ b/device.mk
-@@ -9,12 +9,12 @@ PRODUCT_AAPT_CONFIG := normal
+@@ -1,6 +1,9 @@
+ # SPDX-License-Identifier: Apache-2.0
+ LOCAL_PATH := device/samsung/gta3xlwifi
+ DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
++
++# Offloaded Wi-Fi scans, so that Wi-Fi reconnects while the screen is off (issue 8).
++PRODUCT_PACKAGES += Gta3xlwifiWifiOverlay
+ # Manifest enablement must be compiled into TeleService, not deferred to RRO.
+ PRODUCT_ENFORCE_RRO_EXCLUDED_OVERLAYS += $(LOCAL_PATH)/overlay/packages/services/Telephony
+ $(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
+@@ -9,12 +12,12 @@ PRODUCT_AAPT_CONFIG := normal
  PRODUCT_AAPT_PREF_CONFIG := hdpi
  TARGET_SCREEN_WIDTH := 1200
  TARGET_SCREEN_HEIGHT := 1920
@@ -5668,7 +5735,7 @@ index 83de429dd56fa4a753be9f03d8e0c3e8767c5021..a1fc16ca1dbf1364bd1d9c420b84b3b0
  PRODUCT_BUILD_VENDOR_IMAGE := false
  PRODUCT_BUILD_RECOVERY_IMAGE := true
  
-@@ -39,6 +39,14 @@ PRODUCT_SYSTEM_PROPERTIES += \
+@@ -39,6 +42,14 @@ PRODUCT_SYSTEM_PROPERTIES += \
      ro.hardware.vulkan=universal7904 \
      ro.hardware.gralloc=exynos7904
  
@@ -5683,7 +5750,7 @@ index 83de429dd56fa4a753be9f03d8e0c3e8767c5021..a1fc16ca1dbf1364bd1d9c420b84b3b0
  PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
      ro.hardware=exynos7904 \
      ro.kernel.ebpf.supported=false
-@@ -49,6 +57,11 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+@@ -49,6 +60,11 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
  PRODUCT_PACKAGES += framework_compatibility_matrix.gta3xlwifi.3.xml libaudiohal@4.0
  PRODUCT_PACKAGES += gta3xlwifi_framework_legacy_sdk_manifest
  PRODUCT_PACKAGES += gta3xlwifi_recovery_header_sync
@@ -5695,7 +5762,7 @@ index 83de429dd56fa4a753be9f03d8e0c3e8767c5021..a1fc16ca1dbf1364bd1d9c420b84b3b0
  
  # Select the device-specific iptables/qtaguid implementation.
  PRODUCT_SYSTEM_DEFAULT_PROPERTIES += ro.gta3xlwifi.legacy_networking=true
-@@ -76,6 +89,29 @@ PRODUCT_PRODUCT_PROPERTIES += \
+@@ -76,6 +92,29 @@ PRODUCT_PRODUCT_PROPERTIES += \
      ro.product.product.cpu.abilist64=arm64-v8a \
      ro.product.product.cpu.abilist32=armeabi-v7a,armeabi
  
@@ -5725,7 +5792,7 @@ index 83de429dd56fa4a753be9f03d8e0c3e8767c5021..a1fc16ca1dbf1364bd1d9c420b84b3b0
  # Samsung Android 11 vendor policy is version 30.0. Install the real generated
  # compatibility maps; strict vendor policy/runtime approval remains separate.
  PRODUCT_PACKAGES += \
-@@ -89,3 +125,7 @@ PRODUCT_PACKAGES += \
+@@ -89,3 +128,7 @@ PRODUCT_PACKAGES += \
  PRODUCT_PACKAGES += \
      framework_compatibility_matrix.gta3xlwifi.5.xml \
      framework_compatibility_matrix.gta3xlwifi.6.xml
@@ -6260,7 +6327,7 @@ index 16fdcdee90a9134a4fbd7a0a1349b812c9342a42..72578111dcb13208f039f706f080eeb3
      }
  }
 diff --git a/releasetools.py b/releasetools.py
-index 77987aa194f408ec21355be80709203aa0b61ee1..2549e9b15e283d86d8812e989306b4f82ccb6ebf 100644
+index 77987aa194f408ec21355be80709203aa0b61ee1..279e96be8aae212ad9c064434400cb1271863333 100644
 --- a/releasetools.py
 +++ b/releasetools.py
 @@ -1,5 +1,5 @@
@@ -6275,7 +6342,7 @@ index 77987aa194f408ec21355be80709203aa0b61ee1..2549e9b15e283d86d8812e989306b4f8
  import common
  
 -_VENDOR_SHA256 = "a847a527931d61e5702b8a025210c84eb88a37ef1e60df93b6393a16dae9183a"
-+_VENDOR_SHA256 = "4091b26f25034310fd76111c38751fab07f660289e7c5fe59bbd3eb6eb274aff"
++_VENDOR_SHA256 = "c309327c92a38ae57addbe690d03cd1ebe8a32d8cfb9fe7de5749f38a2dded34"
  _VENDOR_BYTES = 343932928
  _VENDOR_MOUNT_GUARD = b'#!/sbin/sh\n[ -r /proc/mounts ] || exit 2\nseen=0\nwhile read source mountpoint rest; do\n    seen=1\n    case "$mountpoint" in /vendor|/vendor/*) exit 1 ;; esac\ndone < /proc/mounts\n[ "$seen" = 1 ] || exit 2\nexit 0\n'
  
@@ -6322,7 +6389,7 @@ index 77987aa194f408ec21355be80709203aa0b61ee1..2549e9b15e283d86d8812e989306b4f8
 +    kernel_bytes = struct.unpack_from("<I", boot, 8)[0]
 +    if (kernel_bytes <= 0 or kernel_bytes > len(boot) - 2048 or
 +            hashlib.sha256(boot[2048:2048 + kernel_bytes]).hexdigest() !=
-+            "53dffcbd2edff8b227ade852efe329fd642b87bf597654a1caa9272a01f8dd1f"):
++            "9a1429734856fa94392aee42186039f41d2223272bc4d05d285256d5d8298382"):
 +        raise ValueError("Test OTA kernel differs from the audited private networking kernel")
      binary = archive.read("SYSTEM/bin/" + _BIN)
      if binary[:5] != b"\x7fELF\x01" or struct.unpack_from("<H", binary, 18)[0] != 40:

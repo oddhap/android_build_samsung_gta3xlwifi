@@ -21,7 +21,7 @@
     "project": "device/samsung/gta3xlwifi",
     "revision": "87313db641d21e298faf99425dca9c8fd95d83df",
     "patch": "device_samsung_gta3xlwifi.patch",
-    "sha256": "4690ba5c2eb8d4e894756c711d805774ebcee172700edb18e4721883e6377830"
+    "sha256": "1aeeeb44ddde31685cf705b8965d145bfee338290d9a1ba44f2291eec59e3b17"
   },
   {
     "project": "external/boringssl",
@@ -160,5 +160,11 @@
     "revision": "45ee08da9b2b486b711223c465ff291b9e8537fc",
     "patch": "packages_apps_AudioFX.patch",
     "sha256": "94bb0230800f6a55df32578a7888bef56ddcda1fca25fd236ab65cf9032e21d7"
+  },
+  {
+    "project": "packages/modules/Wifi",
+    "revision": "a037b186db71f3a2de964875925f026842c24d6f",
+    "patch": "packages_modules_Wifi.patch",
+    "sha256": "7fc939f6afedb42406cf4c970e792706975eba8a422a00ee0fee8d7f52a89e20"
   }
 ]

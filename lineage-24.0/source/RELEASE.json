@@ -1,19 +1,19 @@
 {
-  "build": "70",
-  "ota_filename": "lineage-24.0-20261223-UNOFFICIAL-gta3xlwifi.zip",
-  "ota_sha256": "290a9aed83563c8339196a03bcda4b0b8ddd56b3a8e7d5f158ee034650a58221",
-  "ota_url": "https://github.com/oddhap/android_build_samsung_gta3xlwifi/releases/download/lineage-24.0-20261223-1798011077/lineage-24.0-20261223-UNOFFICIAL-gta3xlwifi.zip",
+  "build": "71",
+  "ota_filename": "lineage-24.0-20261228-UNOFFICIAL-gta3xlwifi.zip",
+  "ota_sha256": "b8bad7c40bc04bb94719b0be0cf24eb63f64c3cb9ad18c525d641f55ab7a98f4",
+  "ota_url": "https://github.com/oddhap/android_build_samsung_gta3xlwifi/releases/download/lineage-24.0-20261228-1798484538/lineage-24.0-20261228-UNOFFICIAL-gta3xlwifi.zip",
   "security_patch": "2026-12-01",
-  "source_snapshot": "port-20261223-70",
+  "source_snapshot": "port-20261228-71",
   "kernel": {
     "repository": "android_kernel_samsung_gta3xlwifi",
     "branch": "lineage-24.0",
-    "commit": "9651f3f4e5965c804f8d4f3a5de41e785e6b4007",
-    "image_sha256": "53dffcbd2edff8b227ade852efe329fd642b87bf597654a1caa9272a01f8dd1f"
+    "commit": "d4160f2b43a0fc2fe3ac4bfce133014e14ec5e9a",
+    "image_sha256": "9a1429734856fa94392aee42186039f41d2223272bc4d05d285256d5d8298382"
   },
   "device": {
     "repository": "android_device_samsung_gta3xlwifi",
     "branch": "lineage-24.0-arm64",
-    "commit": "bfa27d2c221e34c21bdf83dc2d86c402dc06ae84"
+    "commit": "fbdd3e3861499a3830939a34b66aedcde9eb5c92"
   }
 }

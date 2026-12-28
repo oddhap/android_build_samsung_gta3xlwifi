@@ -1,0 +1,42 @@
+diff --git a/service/java/com/android/server/wifi/WifiConnectivityManager.java b/service/java/com/android/server/wifi/WifiConnectivityManager.java
+index 6aa53faa8f9a18275de6b48689ac477cfac7139b..1045df584fcbe48b5e7995c29091071df5d70d79 100644
+--- a/service/java/com/android/server/wifi/WifiConnectivityManager.java
++++ b/service/java/com/android/server/wifi/WifiConnectivityManager.java
+@@ -1707,6 +1707,19 @@ public class WifiConnectivityManager {
+         return a != null ? a : b;
+     }
+ 
++    /**
++     * The firmware of this device cannot roam on WPA3-Personal (SAE) networks, and the driver keeps
++     * firmware roaming off while connected to one. The framework must then select the BSSID itself.
++     */
++    private boolean isRoamingLeftToFirmware(@NonNull ClientModeManager clientModeManager) {
++        if (!mConnectivityHelper.isFirmwareRoamingSupported()) {
++            return false;
++        }
++        return clientModeManager.getConnectedWifiConfiguration() == null
++                || clientModeManager.getConnectionInfo().getCurrentSecurityType()
++                        != WifiInfo.SECURITY_TYPE_SAE;
++    }
++
+     private boolean isClientModeManagerConnectedOrConnectingToCandidate(
+             ClientModeManager clientModeManager, WifiConfiguration candidate) {
+         int targetNetworkId = candidate.networkId;
+@@ -1723,7 +1736,7 @@ public class WifiConnectivityManager {
+         // Is Firmware roaming control is supported?
+         //   - Yes, framework does nothing, firmware will roam if necessary.
+         //   - No, framework initiates roaming.
+-        if (mConnectivityHelper.isFirmwareRoamingSupported()) {
++        if (isRoamingLeftToFirmware(clientModeManager)) {
+             // just check for networkID.
+             return connectingOrConnectedToTarget;
+         }
+@@ -2391,7 +2404,7 @@ public class WifiConnectivityManager {
+             // If only partial scan is proposed and firmware roaming control is supported,
+             // we will not issue any scan because firmware roaming will take care of
+             // intra-SSID roam.
+-            if (mConnectivityHelper.isFirmwareRoamingSupported()) {
++            if (isRoamingLeftToFirmware(getPrimaryClientModeManager())) {
+                 localLog("No partial scan because firmware roaming is supported.");
+                 isScanNeeded = false;
+             } else {
